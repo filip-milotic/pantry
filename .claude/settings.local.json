@@ -1,0 +1,26 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(xcodebuild -project Pantry.xcodeproj -scheme Pantry -sdk iphonesimulator build)",
+      "Bash(python3 -)",
+      "Bash(xcodebuild -scheme Pantry -destination 'generic/platform=iOS Simulator' -quiet build)",
+      "Bash(xcodebuild -project /Users/filipmilotic/Pantry/Pantry.xcodeproj -scheme Pantry -destination 'platform=iOS Simulator,name=iPhone 16' -quiet build)",
+      "Bash(xcrun simctl *)",
+      "Bash(xcodebuild -project /Users/filipmilotic/Pantry/Pantry.xcodeproj -scheme Pantry -destination 'platform=iOS Simulator,name=iPhone 17 Pro' -quiet build)",
+      "Bash(xcodebuild -project /Users/filipmilotic/Pantry/Pantry.xcodeproj -scheme Pantry -destination 'platform=iOS Simulator,name=iPhone 17 Pro' build)",
+      "Bash(xcodebuild -project Pantry.xcodeproj -scheme Pantry -destination 'generic/platform=iOS Simulator' -quiet)",
+      "Bash(xcodebuild -project /Users/filipmilotic/Pantry/Pantry.xcodeproj -scheme Pantry -destination 'platform=iOS Simulator,name=iPhone 16' -quiet)",
+      "Bash(xcodebuild -project /Users/filipmilotic/Pantry/Pantry.xcodeproj -scheme Pantry -destination 'generic/platform=iOS Simulator')",
+      "Bash(grep -E \"\\\\.\\(swift|json|plist|entitlements\\)$\")",
+      "Bash(grep -E \"\\\\.\\(swift|json\\)$\")",
+      "Bash(xargs ls *)",
+      "Bash(xcodebuild -scheme Pantry -destination 'platform=iOS Simulator,name=iPhone 16 Pro' -configuration Debug build)",
+      "Bash(xcodebuild -scheme Pantry -destination 'platform=iOS Simulator,name=iPhone 17 Pro' -configuration Debug build)",
+      "Bash(awk -F: '{print $1, $2}')",
+      "Bash(xcodebuild -project Pantry.xcodeproj -scheme Pantry -destination 'generic/platform=iOS Simulator' -configuration Debug clean build)",
+      "Bash(grep -v \"^--$\")",
+      "Bash(mdls \"/Users/filipmilotic/Downloads/ICA Nära Effkå 50,77 kr 2026-04-30.pdf\")",
+      "Bash(python3 -c ' *)"
+    ]
+  }
+}
