@@ -1,6 +1,16 @@
 import Foundation
 import SwiftData
 
+enum DateModePreference: String, CaseIterable {
+    case daysSincePurchase = "daysSincePurchase"
+    case estimatedDaysLeft = "estimatedDaysLeft"
+    case both              = "both"
+}
+
+enum FreezeState {
+    case normal, frozen, defrosted
+}
+
 @Model
 final class PantryItem {
     var id: UUID
@@ -19,6 +29,10 @@ final class PantryItem {
     var needsDateTriage: Bool = false
     var source: String?
     var purchaseDate: Date?
+    var frozenDate: Date?
+    var defrostedDate: Date?
+    var postFreezeExpiryDays: Int?
+    var originalExpiryDate: Date?
 
     init(
         name: String,
@@ -34,7 +48,11 @@ final class PantryItem {
         expiryDateUnknown: Bool = false,
         needsDateTriage: Bool = false,
         source: String? = nil,
-        purchaseDate: Date? = nil
+        purchaseDate: Date? = nil,
+        frozenDate: Date? = nil,
+        defrostedDate: Date? = nil,
+        postFreezeExpiryDays: Int? = nil,
+        originalExpiryDate: Date? = nil
     ) {
         self.id = UUID()
         self.name = name
@@ -52,6 +70,10 @@ final class PantryItem {
         self.needsDateTriage = needsDateTriage
         self.source = source
         self.purchaseDate = purchaseDate
+        self.frozenDate          = frozenDate
+        self.defrostedDate       = defrostedDate
+        self.postFreezeExpiryDays = postFreezeExpiryDays
+        self.originalExpiryDate  = originalExpiryDate
     }
 
     var dateMode: DateModePreference? {
@@ -99,6 +121,40 @@ final class PantryItem {
         case 4...7: return .warning
         default: return .good
         }
+    }
+
+    var freezeState: FreezeState {
+        if isFrozen { return .frozen }
+        if defrostedDate != nil { return .defrosted }
+        return .normal
+    }
+
+    var isDefrosted: Bool { freezeState == .defrosted }
+
+    func freeze() {
+        if originalExpiryDate == nil { originalExpiryDate = expiryDate }
+        isFrozen     = true
+        frozenDate   = Date()
+        defrostedDate       = nil
+        postFreezeExpiryDays = nil
+    }
+
+    func moveToFridge(days: Int) {
+        let now = Date()
+        isFrozen             = false
+        defrostedDate        = now
+        postFreezeExpiryDays = days
+        expiryDate           = Calendar.current.date(byAdding: .day, value: days, to: now) ?? now
+    }
+
+    func restoreOriginalDate() {
+        guard let orig = originalExpiryDate else { return }
+        isFrozen             = false
+        expiryDate           = orig
+        frozenDate           = nil
+        defrostedDate        = nil
+        postFreezeExpiryDays = nil
+        // originalExpiryDate is intentionally left set
     }
 }
 
