@@ -1,0 +1,386 @@
+[
+  {
+    "id": "11111111-0001-0000-0000-000000000000",
+    "name": "Jordgubbssmoothie",
+    "ingredients": ["jordgubbar", "mjölk", "banan"],
+    "description": "Fräsch smoothie med söta jordgubbar, mjölk och banan. Perfekt som frukost eller mellanmål.",
+    "cookingTime": 5,
+    "difficulty": "Enkel"
+  },
+  {
+    "id": "11111111-0002-0000-0000-000000000000",
+    "name": "Hallonsorbet",
+    "ingredients": ["hallon", "socker", "citronjuice"],
+    "description": "Syrlig och frisk sorbet av färska hallon. Frys in ett par timmar och servera som en lätt dessert.",
+    "cookingTime": 15,
+    "difficulty": "Enkel"
+  },
+  {
+    "id": "11111111-0003-0000-0000-000000000000",
+    "name": "Blåbärspannkakor",
+    "ingredients": ["blåbär", "mjölk", "ägg", "vetemjöl"],
+    "description": "Fluffiga pannkakor fyllda med blåbär som spricker när man biter i dem. Servera med lönnsirap.",
+    "cookingTime": 20,
+    "difficulty": "Enkel"
+  },
+  {
+    "id": "11111111-0004-0000-0000-000000000000",
+    "name": "Bärpaj",
+    "ingredients": ["hallon", "blåbär", "socker", "smör"],
+    "description": "Syrlig sommarpaj med blandade bär och knaprig smörpajdeg. Servera varm med vaniljglass.",
+    "cookingTime": 45,
+    "difficulty": "Medel"
+  },
+  {
+    "id": "11111111-0005-0000-0000-000000000000",
+    "name": "Frukostyoghurt med bär",
+    "ingredients": ["jordgubbar", "yoghurt", "honung"],
+    "description": "Enkel och nyttig frukost med yoghurt och färska jordgubbar. Ringla över lite honung och toppa med granola.",
+    "cookingTime": 5,
+    "difficulty": "Enkel"
+  },
+  {
+    "id": "11111111-0006-0000-0000-000000000000",
+    "name": "Fruktsallad",
+    "ingredients": ["äpplen", "banan", "päron", "apelsin"],
+    "description": "Färgglad sallad med säsongens bästa frukter. Ringla över lite honung och citronjuice.",
+    "cookingTime": 10,
+    "difficulty": "Enkel"
+  },
+  {
+    "id": "11111111-0007-0000-0000-000000000000",
+    "name": "Fruktkompott",
+    "ingredients": ["äpplen", "päron", "kanel", "socker"],
+    "description": "Varm kompott av äpplen och päron med kanel. God till gröt, pannkakor eller glass.",
+    "cookingTime": 15,
+    "difficulty": "Enkel"
+  },
+  {
+    "id": "11111111-0008-0000-0000-000000000000",
+    "name": "Äppelkaka",
+    "ingredients": ["äpplen", "smör", "socker", "vetemjöl"],
+    "description": "Klassisk saftig äppelkaka med kanel och smördeg. Servera ljummen med vispad grädde.",
+    "cookingTime": 55,
+    "difficulty": "Medel"
+  },
+  {
+    "id": "11111111-0009-0000-0000-000000000000",
+    "name": "Waldorfsallad",
+    "ingredients": ["äpplen", "selleri", "sallad", "majonnäs"],
+    "description": "Klassisk sallad med äpple, selleri och valnötter i majonnäsdressing. Servera som förrätt eller tillbehör.",
+    "cookingTime": 15,
+    "difficulty": "Enkel"
+  },
+  {
+    "id": "11111111-0010-0000-0000-000000000000",
+    "name": "Bananpannkakor",
+    "ingredients": ["banan", "ägg", "havregryn"],
+    "description": "Nyttiga tvåingredienspannkakor med banan och ägg. Naturligt söta och glutenfria.",
+    "cookingTime": 15,
+    "difficulty": "Enkel"
+  },
+  {
+    "id": "11111111-0011-0000-0000-000000000000",
+    "name": "Grönsallad med fetaost",
+    "ingredients": ["sallad", "fetaost", "gurka", "tomater"],
+    "description": "Fräsch sallad med krispig sallad, smulad fetaost och gurka. Häll över olivolja och citron.",
+    "cookingTime": 10,
+    "difficulty": "Enkel"
+  },
+  {
+    "id": "11111111-0012-0000-0000-000000000000",
+    "name": "Caesarsallad",
+    "ingredients": ["romansallad", "parmesan", "krutonger", "ansjovis"],
+    "description": "Klassisk Caesarsallad med romansallad, parmesanost och knapriga krutonger. Servera med hemgjord dressing.",
+    "cookingTime": 15,
+    "difficulty": "Medel"
+  },
+  {
+    "id": "11111111-0013-0000-0000-000000000000",
+    "name": "Spenatpaj",
+    "ingredients": ["spenat", "ost", "mjölk", "ägg"],
+    "description": "Mättande paj med färsk spenat, ägg och smältost. Perfekt till lunch med en enkel sallad.",
+    "cookingTime": 50,
+    "difficulty": "Medel"
+  },
+  {
+    "id": "11111111-0014-0000-0000-000000000000",
+    "name": "Wokad kyckling med spenat",
+    "ingredients": ["kyckling", "spenat", "vitlök", "sojasås"],
+    "description": "Snabb och smakrik wok med kycklingbröst och färsk spenat. Krydda med ingefära och sojasås.",
+    "cookingTime": 20,
+    "difficulty": "Medel"
+  },
+  {
+    "id": "11111111-0015-0000-0000-000000000000",
+    "name": "Ugnsomelett med spenat",
+    "ingredients": ["spenat", "ost", "ägg"],
+    "description": "Fluffig ugnsomelett med färsk spenat och riven ost. Enkel middag som är klar på 30 minuter.",
+    "cookingTime": 30,
+    "difficulty": "Enkel"
+  },
+  {
+    "id": "11111111-0016-0000-0000-000000000000",
+    "name": "Frittata med spenat och potatis",
+    "ingredients": ["spenat", "potatis", "ost", "ägg"],
+    "description": "Italiensk ugnsomelett med spenat, kokt potatis och riven ost. Servera varm eller kall med sallad.",
+    "cookingTime": 25,
+    "difficulty": "Medel"
+  },
+  {
+    "id": "11111111-0017-0000-0000-000000000000",
+    "name": "Bruschetta med tomat",
+    "ingredients": ["bröd", "tomater", "vitlök", "basilika"],
+    "description": "Klassisk italiensk förrätt med rostat bröd, färska tomater och basilika. Ringla olivolja och toppa med flingsalt.",
+    "cookingTime": 10,
+    "difficulty": "Enkel"
+  },
+  {
+    "id": "11111111-0018-0000-0000-000000000000",
+    "name": "Potatissoppa",
+    "ingredients": ["potatis", "mjölk", "grädde", "lök"],
+    "description": "Krämig och mättande soppa med potatis och grädde. Servera med färskt bröd och gräddfil.",
+    "cookingTime": 35,
+    "difficulty": "Enkel"
+  },
+  {
+    "id": "11111111-0019-0000-0000-000000000000",
+    "name": "Morotsoppa med ingefära",
+    "ingredients": ["morötter", "ingefära", "kokosmjölk", "lök"],
+    "description": "Len och värmande soppa med sötliga morötter och het ingefära. Toppa med kokosmjölk och koriander.",
+    "cookingTime": 30,
+    "difficulty": "Enkel"
+  },
+  {
+    "id": "11111111-0020-0000-0000-000000000000",
+    "name": "Ugnsbakade rotfrukter",
+    "ingredients": ["morötter", "potatis", "palsternacka", "olivolja"],
+    "description": "Enkelt tillbehör med rotfrukter bakade i ugn med örter och olivolja. Gott till nästan allt.",
+    "cookingTime": 45,
+    "difficulty": "Enkel"
+  },
+  {
+    "id": "11111111-0021-0000-0000-000000000000",
+    "name": "Rösti med ost",
+    "ingredients": ["potatis", "ost", "smör"],
+    "description": "Knaprig schweizisk potatiskaka med riven ost. Servera som tillbehör eller toppa med gräddfil och lax.",
+    "cookingTime": 25,
+    "difficulty": "Medel"
+  },
+  {
+    "id": "11111111-0022-0000-0000-000000000000",
+    "name": "Potatismos",
+    "ingredients": ["potatis", "mjölk", "smör"],
+    "description": "Krämigt potatismos med smör och varm mjölk. Klassiskt tillbehör till köttbullar och stuvad fisk.",
+    "cookingTime": 25,
+    "difficulty": "Enkel"
+  },
+  {
+    "id": "11111111-0023-0000-0000-000000000000",
+    "name": "Potatisgratäng",
+    "ingredients": ["potatis", "mjölk", "ost", "grädde"],
+    "description": "Krämig gratäng med tunt skivad potatis i ostsås. Gräddas tills gyllenbrun och bubblar.",
+    "cookingTime": 55,
+    "difficulty": "Medel"
+  },
+  {
+    "id": "11111111-0024-0000-0000-000000000000",
+    "name": "Coleslaw",
+    "ingredients": ["vitkål", "morötter", "majonnäs"],
+    "description": "Fräsch och krispig coleslaw med vitkål och rivna morötter. Blanda med majonnäs och cidervinäger.",
+    "cookingTime": 15,
+    "difficulty": "Enkel"
+  },
+  {
+    "id": "11111111-0025-0000-0000-000000000000",
+    "name": "Janssons frestelse",
+    "ingredients": ["potatis", "ansjovis", "grädde", "lök"],
+    "description": "Traditionell svensk ugnsrätt med potatis, ansjovis och grädde. En favorit på julbordet.",
+    "cookingTime": 60,
+    "difficulty": "Medel"
+  },
+  {
+    "id": "11111111-0026-0000-0000-000000000000",
+    "name": "Hasselbackspotatis",
+    "ingredients": ["potatis", "ost", "smör"],
+    "description": "Eleganta potatisar med knaprig yta och len insida, gratinerade med ost och smör.",
+    "cookingTime": 50,
+    "difficulty": "Medel"
+  },
+  {
+    "id": "11111111-0027-0000-0000-000000000000",
+    "name": "Stuvad potatis",
+    "ingredients": ["potatis", "mjölk", "dill"],
+    "description": "Hemlagad stuvad potatis med mjölksås och dill. Servera med stekt fläsk eller falukorv.",
+    "cookingTime": 25,
+    "difficulty": "Enkel"
+  },
+  {
+    "id": "11111111-0028-0000-0000-000000000000",
+    "name": "Gratäng med rotfrukter",
+    "ingredients": ["morötter", "potatis", "ost", "mjölk"],
+    "description": "Lager av morötter och potatis i krämig ostsås, gratinerat tills gyllenbrun. Vegetarisk middag full av smak.",
+    "cookingTime": 55,
+    "difficulty": "Medel"
+  },
+  {
+    "id": "11111111-0029-0000-0000-000000000000",
+    "name": "Morotskaka",
+    "ingredients": ["morötter", "ägg", "smör", "socker"],
+    "description": "Saftig och kryddig morotskaka med kanel och kardemumma. Toppa med cream cheese-frosting.",
+    "cookingTime": 50,
+    "difficulty": "Medel"
+  },
+  {
+    "id": "11111111-0030-0000-0000-000000000000",
+    "name": "Pannkakor",
+    "ingredients": ["mjölk", "ägg", "vetemjöl"],
+    "description": "Klassiska svenska pannkakor med len och luftig konsistens. Servera med sylt och vispad grädde.",
+    "cookingTime": 25,
+    "difficulty": "Enkel"
+  },
+  {
+    "id": "11111111-0031-0000-0000-000000000000",
+    "name": "Mjölkgröt",
+    "ingredients": ["havregryn", "mjölk"],
+    "description": "Varm och mättande gröt kokt på havregryn och mjölk. Servera med kanel, socker och smör.",
+    "cookingTime": 15,
+    "difficulty": "Enkel"
+  },
+  {
+    "id": "11111111-0032-0000-0000-000000000000",
+    "name": "Brödsoppa",
+    "ingredients": ["bröd", "mjölk", "socker"],
+    "description": "Gammal hederlig brödsoppa av gammalt bröd och mjölk. Söt och mättande som frukost eller enkel dessert.",
+    "cookingTime": 20,
+    "difficulty": "Enkel"
+  },
+  {
+    "id": "11111111-0033-0000-0000-000000000000",
+    "name": "Arme riddare",
+    "ingredients": ["bröd", "mjölk", "ägg"],
+    "description": "Klassisk fransk toast på dagsgammalt bröd doppat i ägg och mjölk. Servera med sylt eller florsocker.",
+    "cookingTime": 15,
+    "difficulty": "Enkel"
+  },
+  {
+    "id": "11111111-0034-0000-0000-000000000000",
+    "name": "Mjölkris",
+    "ingredients": ["ris", "mjölk", "socker"],
+    "description": "Krämigt och sött risgynna kokt på mjölk. Servera med kanel och en klick smör.",
+    "cookingTime": 30,
+    "difficulty": "Enkel"
+  },
+  {
+    "id": "11111111-0035-0000-0000-000000000000",
+    "name": "Grillad ostmacka",
+    "ingredients": ["ost", "bröd", "smör"],
+    "description": "Klassisk grillad ostsmörgås med smält ost och knaprig brödyta. God med senap och skinka.",
+    "cookingTime": 10,
+    "difficulty": "Enkel"
+  },
+  {
+    "id": "11111111-0036-0000-0000-000000000000",
+    "name": "Ostsoppa",
+    "ingredients": ["ost", "mjölk", "grädde", "lök"],
+    "description": "Krämig och välsmakande soppa med smältosten som bas. Servera med knapriga krutonger och hackad gräslök.",
+    "cookingTime": 25,
+    "difficulty": "Enkel"
+  },
+  {
+    "id": "11111111-0037-0000-0000-000000000000",
+    "name": "Ostfondue",
+    "ingredients": ["ost", "bröd", "vitlök"],
+    "description": "Schweizisk fondue med smält ost. Doppa brödbitar och njut med gott sällskap.",
+    "cookingTime": 20,
+    "difficulty": "Medel"
+  },
+  {
+    "id": "11111111-0038-0000-0000-000000000000",
+    "name": "Pasta Carbonara",
+    "ingredients": ["parmesan", "bacon", "pasta", "ägg"],
+    "description": "Krämig italiensk pasta med ägg, parmesan och bacon. Snabb vardagsmiddag på 20 minuter.",
+    "cookingTime": 20,
+    "difficulty": "Medel"
+  },
+  {
+    "id": "11111111-0039-0000-0000-000000000000",
+    "name": "Vitlöksbröd med ost",
+    "ingredients": ["ost", "bröd", "vitlök", "smör"],
+    "description": "Hembakat vitlöksbröd med riven ost gratinerat i ugnen. Passar som förrätt eller tillbehör till pasta.",
+    "cookingTime": 15,
+    "difficulty": "Enkel"
+  },
+  {
+    "id": "11111111-0040-0000-0000-000000000000",
+    "name": "Osttallrik",
+    "ingredients": ["ost", "bröd", "druvor"],
+    "description": "Enkel ostbricka med blandade ostar, kex och frukt. Perfekt till en lättare kväll.",
+    "cookingTime": 5,
+    "difficulty": "Enkel"
+  },
+  {
+    "id": "11111111-0041-0000-0000-000000000000",
+    "name": "Köttbullar",
+    "ingredients": ["köttfärs", "mjölk", "lök"],
+    "description": "Äkta svenska köttbullar med mjukt innanmäte. Servera med potatismos och lingonsylt.",
+    "cookingTime": 45,
+    "difficulty": "Medel"
+  },
+  {
+    "id": "11111111-0042-0000-0000-000000000000",
+    "name": "Köttfärssås",
+    "ingredients": ["köttfärs", "tomater", "lök", "vitlök"],
+    "description": "Rik och mustig köttfärssås med tomat och örter. Perfekt till pasta, tacos eller ris.",
+    "cookingTime": 40,
+    "difficulty": "Enkel"
+  },
+  {
+    "id": "11111111-0043-0000-0000-000000000000",
+    "name": "Fläskpannkaka",
+    "ingredients": ["fläsk", "mjölk", "ägg"],
+    "description": "Klassisk ugnsrätt med fläsk och pannkakssmet. Skär i bitar och servera med lingonsylt.",
+    "cookingTime": 45,
+    "difficulty": "Medel"
+  },
+  {
+    "id": "11111111-0044-0000-0000-000000000000",
+    "name": "Laxpasta",
+    "ingredients": ["lax", "grädde", "dill", "pasta"],
+    "description": "Krämig pasta med rökt lax och dill. Snabb och lyxig vardagsmiddag på 25 minuter.",
+    "cookingTime": 25,
+    "difficulty": "Enkel"
+  },
+  {
+    "id": "11111111-0045-0000-0000-000000000000",
+    "name": "Kycklingsoppa",
+    "ingredients": ["kyckling", "morötter", "lök", "buljong"],
+    "description": "Värmande soppa med kyckling, morötter och lök. Perfekt när man vill ha något enkelt och nyttigt.",
+    "cookingTime": 35,
+    "difficulty": "Enkel"
+  },
+  {
+    "id": "11111111-0046-0000-0000-000000000000",
+    "name": "Pannbiff med lök",
+    "ingredients": ["köttfärs", "lök", "grädde"],
+    "description": "Saftig pannbiff med karamelliserad lök och krämig gräddsås. Servera med kokt potatis.",
+    "cookingTime": 35,
+    "difficulty": "Medel"
+  },
+  {
+    "id": "11111111-0047-0000-0000-000000000000",
+    "name": "Soppa på rester",
+    "ingredients": ["rester", "buljong", "lök"],
+    "description": "Kreativ soppa på vad som finns kvar i kylskåpet. Tillsätt buljong och örter för en smakrik maträtt.",
+    "cookingTime": 20,
+    "difficulty": "Enkel"
+  },
+  {
+    "id": "11111111-0048-0000-0000-000000000000",
+    "name": "Resterpytt",
+    "ingredients": ["rester", "potatis", "lök"],
+    "description": "Snabb pytt i panna på gårdagens rester och lite potatis. Bra sätt att minska matsvinnet.",
+    "cookingTime": 20,
+    "difficulty": "Enkel"
+  }
+]
