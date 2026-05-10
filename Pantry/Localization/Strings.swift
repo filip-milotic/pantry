@@ -347,6 +347,26 @@ enum S {
         isSv ? "+\(n) dagar" : "+\(n) days"
     }
 
+    // MARK: – Freeze system
+    static var freezeItem:          String { isSv ? "Frys den här varan"        : "Freeze this item" }
+    static var reFreeze:            String { isSv ? "Frys igen"                 : "Re-freeze" }
+    static var moveToFridge:        String { isSv ? "Flytta till kylskåp"       : "Move to fridge" }
+    static var restoreOriginalDate: String { isSv ? "Återställ ursprungsdatum"  : "Restore original date" }
+    static var useWithinDays:       String { isSv ? "Använd inom hur många dagar?" : "Use within how many days?" }
+    static var cardDefrosted:       String { isSv ? "Tinat"                     : "Defrosted" }
+    static var frozenSince:         String { isSv ? "Fryst sedan"               : "Frozen since" }
+    static var originalDate:        String { isSv ? "Ursprungsdatum"            : "Original date" }
+    static var putInFreezer:        String { isSv ? "Lägg i frysen"             : "Put in freezer" }
+    static var putInFreezerSub:     String { isSv ? "Pausar nedräkningen"       : "Pauses the countdown" }
+
+    // MARK: – Date scanner (redesigned)
+    static var dateFoundLabel:  String { isSv ? "Datum hittat"                  : "Date found" }
+    static var adjustBelow:     String { isSv ? "Justera nedan om det är fel"   : "Adjust below if wrong" }
+    static var noDateYet:       String { isSv ? "Inget datum — fortsätt skanna" : "No date found — keep scanning" }
+    static var enterManually:   String { isSv ? "Ange datum manuellt"           : "Enter date manually" }
+    static var useThisDate:     String { isSv ? "Använd det här datumet"        : "Use This Date" }
+    static var scanAgainShort:  String { isSv ? "↺ Skanna igen"                 : "↺ Scan again" }
+
     // MARK: – Widget
     static var widgetDisplayName:       String { isSv ? "Pantry"                        : "Pantry" }
     static var widgetDescription:       String { isSv ? "Håll koll på vad som behöver ätas först." : "Keep track of what should be eaten first." }
