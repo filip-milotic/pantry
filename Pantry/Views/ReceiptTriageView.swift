@@ -140,7 +140,7 @@ struct ReceiptTriageView: View {
     }
 
     private func signalAndClose() {
-        PantryShared.sharedDefaults?.set(true, forKey: PantryShared.Keys.shouldOpenPantryTab)
+        PantryShared.sharedDefaults?.set(true, forKey: PantryShared.shouldOpenPantryTab)
         onComplete()
     }
 }

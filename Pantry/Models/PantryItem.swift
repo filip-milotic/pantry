@@ -1,12 +1,6 @@
 import Foundation
 import SwiftData
 
-enum DateModePreference: String, CaseIterable {
-    case daysSincePurchase = "daysSincePurchase"
-    case estimatedDaysLeft = "estimatedDaysLeft"
-    case both              = "both"
-}
-
 enum FreezeState {
     case normal, frozen, defrosted
 }
