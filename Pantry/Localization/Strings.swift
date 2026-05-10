@@ -364,7 +364,6 @@ enum S {
     static var adjustBelow:     String { isSv ? "Justera nedan om det är fel"   : "Adjust below if wrong" }
     static var noDateYet:       String { isSv ? "Inget datum — fortsätt skanna" : "No date found — keep scanning" }
     static var enterManually:   String { isSv ? "Ange datum manuellt"           : "Enter date manually" }
-    static var useThisDate:     String { isSv ? "Använd det här datumet"        : "Use This Date" }
     static var scanAgainShort:  String { isSv ? "↺ Skanna igen"                 : "↺ Scan again" }
 
     // MARK: – Widget
