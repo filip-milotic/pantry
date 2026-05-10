@@ -225,7 +225,7 @@ struct DateCompletionView: View {
 
             Button(S.enterManually) { showManualEntry = true }
                 .font(.footnote)
-                .foregroundStyle(.accentColor)
+                .foregroundStyle(Color.accentColor)
                 .padding(.top, 4)
                 .padding(.bottom, 16)
         }
