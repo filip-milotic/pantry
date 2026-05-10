@@ -70,10 +70,10 @@ final class PantryItem {
         self.needsDateTriage = needsDateTriage
         self.source = source
         self.purchaseDate = purchaseDate
-        self.frozenDate          = frozenDate
-        self.defrostedDate       = defrostedDate
+        self.frozenDate = frozenDate
+        self.defrostedDate = defrostedDate
         self.postFreezeExpiryDays = postFreezeExpiryDays
-        self.originalExpiryDate  = originalExpiryDate
+        self.originalExpiryDate = originalExpiryDate
     }
 
     var dateMode: DateModePreference? {
@@ -133,26 +133,26 @@ final class PantryItem {
 
     func freeze() {
         if originalExpiryDate == nil { originalExpiryDate = expiryDate }
-        isFrozen     = true
-        frozenDate   = Date()
-        defrostedDate       = nil
+        isFrozen = true
+        frozenDate = Date()
+        defrostedDate = nil
         postFreezeExpiryDays = nil
     }
 
     func moveToFridge(days: Int) {
         let now = Date()
-        isFrozen             = false
-        defrostedDate        = now
+        isFrozen = false
+        defrostedDate = now
         postFreezeExpiryDays = days
-        expiryDate           = Calendar.current.date(byAdding: .day, value: days, to: now) ?? now
+        expiryDate = Calendar.current.date(byAdding: .day, value: days, to: now) ?? now
     }
 
     func restoreOriginalDate() {
         guard let orig = originalExpiryDate else { return }
-        isFrozen             = false
-        expiryDate           = orig
-        frozenDate           = nil
-        defrostedDate        = nil
+        isFrozen = false
+        expiryDate = orig
+        frozenDate = nil
+        defrostedDate = nil
         postFreezeExpiryDays = nil
         // originalExpiryDate is intentionally left set
     }
