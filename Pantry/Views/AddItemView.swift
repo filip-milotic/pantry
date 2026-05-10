@@ -56,7 +56,7 @@ struct AddItemView: View {
                             Spacer()
                             Button(S.scanAgain) { showDateScanner = true }
                                 .font(.caption)
-                                .foregroundStyle(.accentColor)
+                                .foregroundStyle(Color.accentColor)
                         }
                     }
                 }
