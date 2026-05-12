@@ -61,17 +61,11 @@ struct RootView: View {
                 // Zone from left edge available for the pill (minus left padding and gap)
                 let pillZoneWidth: CGFloat = geo.size.width - edgePad - gap - fabZoneWidth
 
-                HStack(spacing: 0) {
-                    // Pill — centered inside pillZone
-                    HStack(spacing: 0) {
-                        Spacer(minLength: 0)
-                        pillBar
-                        Spacer(minLength: 0)
-                    }
-                    .frame(width: pillZoneWidth)
-                    .padding(.leading, edgePad)
-
-                    Spacer(minLength: gap)
+                HStack(spacing: gap) {
+                    // Pill — fills available zone
+                    pillBar
+                        .frame(width: pillZoneWidth)
+                        .padding(.leading, edgePad)
 
                     // FAB — fixed size circle
                     fabButton(size: fabSize)
@@ -125,7 +119,8 @@ struct RootView: View {
             }
             .foregroundStyle(active ? Color.pantryAccent : Color.secondary)
             .animation(.easeInOut(duration: 0.18), value: active)
-            .frame(width: 82, height: 54)
+            .frame(maxWidth: .infinity)
+            .frame(height: 54)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
