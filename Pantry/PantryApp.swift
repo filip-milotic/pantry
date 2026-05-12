@@ -107,11 +107,11 @@ struct RootView: View {
             tabButton(.pantry,  icon: "refrigerator.fill", label: S.pantry)
             tabButton(.recipes, icon: "fork.knife",        label: S.recipesTab)
         }
-        .padding(.horizontal, 20)
+        .padding(.horizontal, 12)
         .frame(height: barHeight)
         .background(.regularMaterial, in: Capsule())
         .overlay(Capsule().strokeBorder(Color.primary.opacity(0.08), lineWidth: 0.5))
-        .shadow(color: .black.opacity(0.15), radius: 14, y: 4)
+        .shadow(color: .black.opacity(0.12), radius: 10, y: 3)
     }
 
     @ViewBuilder
@@ -123,18 +123,19 @@ struct RootView: View {
                 selectedTab = tab
             }
         } label: {
-            VStack(spacing: 3) {
+            VStack(spacing: 2) {
                 Image(systemName: icon)
-                    .font(.system(size: 19, weight: active ? .semibold : .regular))
-                    .scaleEffect(active ? 1.08 : 1.0)
+                    .font(.system(size: 22, weight: active ? .semibold : .regular))
+                    .scaleEffect(active ? 1.06 : 1.0)
+                    .animation(.spring(response: 0.28, dampingFraction: 0.65), value: active)
                 Text(label)
                     .font(.system(size: 10, weight: .medium))
             }
             .foregroundStyle(active ? Color.accentColor : Color.secondary)
-            .padding(.vertical, 6)
-            .frame(minWidth: 74)
+            .animation(.easeInOut(duration: 0.2), value: active)
+            .frame(width: 82)
+            .padding(.vertical, 8)
             .contentShape(Rectangle())
-            .animation(.spring(response: 0.28, dampingFraction: 0.65), value: active)
         }
         .buttonStyle(.plain)
     }
