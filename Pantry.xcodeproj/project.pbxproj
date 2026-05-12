@@ -37,6 +37,7 @@
 		D3B556D12F979E8400BB7E9A /* Strings.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3B556C42F979E8400BB7E9A /* Strings.swift */; };
 		D3DA5FF32FAB1D5B00C31286 /* PantryShare.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = D3DA5FE92FAB1D5B00C31286 /* PantryShare.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		D3DA60012FAB242000C31286 /* ReceiptImportService.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3DA60002FAB242000C31286 /* ReceiptImportService.swift */; };
+		EE00002100000000000000C1 /* HouseholdService.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE00000100000000000000C1 /* HouseholdService.swift */; };
 		D3DA60022FAB242000C31286 /* ExpiryDateParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3DA5FFF2FAB242000C31286 /* ExpiryDateParser.swift */; };
 		D3DA60042FAB246100C31286 /* PantryMigrationPlan.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3DA60032FAB246100C31286 /* PantryMigrationPlan.swift */; };
 		D3DA60062FAB247300C31286 /* ReceiptTriageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3DA60052FAB247300C31286 /* ReceiptTriageView.swift */; };
@@ -51,6 +52,11 @@
 		EE00001900000000000000A9 /* PantryCategory.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE00000100000000000000A9 /* PantryCategory.swift */; };
 		EE00001A00000000000000AA /* CategoryPickerSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE00000100000000000000AA /* CategoryPickerSheet.swift */; };
 		EE00001B00000000000000AB /* CategorySettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE00000100000000000000AB /* CategorySettingsView.swift */; };
+		EE00001C00000000000000AC /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE00000100000000000000AC /* OnboardingView.swift */; };
+		EE00001D00000000000000AD /* AddFlowCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE00000100000000000000AD /* AddFlowCoordinator.swift */; };
+		EE00001E00000000000000AE /* ScanFlowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE00000100000000000000AE /* ScanFlowView.swift */; };
+		EE00001F00000000000000AF /* CustomTabBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE00000100000000000000AF /* CustomTabBar.swift */; };
+		EE00002000000000000000B0 /* CloudSharingController.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE00000100000000000000B0 /* CloudSharingController.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -98,10 +104,6 @@
 		A10000010000000000000102 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		A10000010000000000000103 /* ReceiptScannerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReceiptScannerView.swift; sourceTree = "<group>"; };
 		A10000010000000000000104 /* DateCompletionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DateCompletionView.swift; sourceTree = "<group>"; };
-		EE00000100000000000000A8 /* AIExtractionService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIExtractionService.swift; sourceTree = "<group>"; };
-		EE00000100000000000000A9 /* PantryCategory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PantryCategory.swift; sourceTree = "<group>"; };
-		EE00000100000000000000AA /* CategoryPickerSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategoryPickerSheet.swift; sourceTree = "<group>"; };
-		EE00000100000000000000AB /* CategorySettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategorySettingsView.swift; sourceTree = "<group>"; };
 		D379B4582F966C50007ADE59 /* NotificationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationService.swift; sourceTree = "<group>"; };
 		D379B45A2F966C51007ADE59 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		D379B45C2F966C52007ADE59 /* ConsumptionLog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConsumptionLog.swift; sourceTree = "<group>"; };
@@ -120,6 +122,7 @@
 		D3DA5FFD2FAB218800C31286 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		D3DA5FFF2FAB242000C31286 /* ExpiryDateParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExpiryDateParser.swift; sourceTree = "<group>"; };
 		D3DA60002FAB242000C31286 /* ReceiptImportService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReceiptImportService.swift; sourceTree = "<group>"; };
+		EE00000100000000000000C1 /* HouseholdService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HouseholdService.swift; sourceTree = "<group>"; };
 		D3DA60032FAB246100C31286 /* PantryMigrationPlan.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PantryMigrationPlan.swift; sourceTree = "<group>"; };
 		D3DA60052FAB247300C31286 /* ReceiptTriageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReceiptTriageView.swift; sourceTree = "<group>"; };
 		EE00000100000000000000A1 /* RecipeModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeModels.swift; sourceTree = "<group>"; };
@@ -129,6 +132,15 @@
 		EE00000100000000000000A5 /* RecipeCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeCardView.swift; sourceTree = "<group>"; };
 		EE00000100000000000000A6 /* RecipesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipesView.swift; sourceTree = "<group>"; };
 		EE00000100000000000000A7 /* recipes.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = recipes.json; sourceTree = "<group>"; };
+		EE00000100000000000000A8 /* AIExtractionService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIExtractionService.swift; sourceTree = "<group>"; };
+		EE00000100000000000000A9 /* PantryCategory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PantryCategory.swift; sourceTree = "<group>"; };
+		EE00000100000000000000AA /* CategoryPickerSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategoryPickerSheet.swift; sourceTree = "<group>"; };
+		EE00000100000000000000AB /* CategorySettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategorySettingsView.swift; sourceTree = "<group>"; };
+		EE00000100000000000000AC /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
+		EE00000100000000000000AD /* AddFlowCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddFlowCoordinator.swift; sourceTree = "<group>"; };
+		EE00000100000000000000AE /* ScanFlowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScanFlowView.swift; sourceTree = "<group>"; };
+		EE00000100000000000000AF /* CustomTabBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomTabBar.swift; sourceTree = "<group>"; };
+		EE00000100000000000000B0 /* CloudSharingController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudSharingController.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -245,6 +257,7 @@
 				EE00000100000000000000A3 /* RecipeService.swift */,
 				EE00000100000000000000A4 /* FoundationModelsInference.swift */,
 				EE00000100000000000000A8 /* AIExtractionService.swift */,
+				EE00000100000000000000C1 /* HouseholdService.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -266,6 +279,11 @@
 				EE00000100000000000000A6 /* RecipesView.swift */,
 				EE00000100000000000000AA /* CategoryPickerSheet.swift */,
 				EE00000100000000000000AB /* CategorySettingsView.swift */,
+				EE00000100000000000000AC /* OnboardingView.swift */,
+				EE00000100000000000000AD /* AddFlowCoordinator.swift */,
+				EE00000100000000000000AE /* ScanFlowView.swift */,
+				EE00000100000000000000AF /* CustomTabBar.swift */,
+				EE00000100000000000000B0 /* CloudSharingController.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -467,12 +485,18 @@
 				EE00001300000000000000A3 /* RecipeService.swift in Sources */,
 				EE00001400000000000000A4 /* FoundationModelsInference.swift in Sources */,
 				EE00001800000000000000A8 /* AIExtractionService.swift in Sources */,
+				EE00002100000000000000C1 /* HouseholdService.swift in Sources */,
 				EE00001900000000000000A9 /* PantryCategory.swift in Sources */,
 				EE00001A00000000000000AA /* CategoryPickerSheet.swift in Sources */,
 				EE00001B00000000000000AB /* CategorySettingsView.swift in Sources */,
 				EE00001500000000000000A5 /* RecipeCardView.swift in Sources */,
 				D3DA60042FAB246100C31286 /* PantryMigrationPlan.swift in Sources */,
 				EE00001600000000000000A6 /* RecipesView.swift in Sources */,
+				EE00001C00000000000000AC /* OnboardingView.swift in Sources */,
+				EE00001D00000000000000AD /* AddFlowCoordinator.swift in Sources */,
+				EE00001E00000000000000AE /* ScanFlowView.swift in Sources */,
+				EE00001F00000000000000AF /* CustomTabBar.swift in Sources */,
+				EE00002000000000000000B0 /* CloudSharingController.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -514,7 +538,7 @@
 		A10000010000000000000070 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon 3";
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = PantryShare/PantryShare.entitlements;
 				CODE_SIGN_STYLE = Automatic;
@@ -546,7 +570,7 @@
 		A10000010000000000000071 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon 3";
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = PantryShare/PantryShare.entitlements;
 				CODE_SIGN_STYLE = Automatic;

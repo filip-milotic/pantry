@@ -63,7 +63,7 @@ extension BarcodeScannerCoordinator {
         set { objc_setAssociatedObject(self, &sessionKey, newValue, .OBJC_ASSOCIATION_RETAIN) }
     }
 }
-private var sessionKey = "session"
+private var sessionKey: UInt8 = 0
 
 // MARK: - ScannerView
 

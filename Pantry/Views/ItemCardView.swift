@@ -2,236 +2,264 @@ import SwiftUI
 import SwiftData
 
 struct ItemCardView: View {
-    @Bindable var item: PantryItem
-    var onDelete: () -> Void
-    var onEdit: () -> Void
+    let item: PantryItem
+    var isHighlighted: Bool = false
+    var onDelete: () -> Void = {}
+    var onEdit: () -> Void = {}
 
-    @State private var showMoveToFridgeExpanded = false
-    @State private var postFreezedays: Int = 2
+    @AppStorage(PantryShared.dateModePreferenceKey, store: PantryShared.sharedDefaults)
+    private var dateModeRaw = DateModePreference.estimatedDaysLeft.rawValue
+
+    private var daysLeft: Int {
+        item.estimatedDaysRemaining ?? item.daysUntilExpiry
+    }
+
+    private var rowShape: RoundedRectangle {
+        RoundedRectangle(cornerRadius: 16, style: .continuous)
+    }
 
     var body: some View {
         cardContent
-            .contextMenu(menuItems: {
-                contextMenuItems
-            }, preview: {
-                cardContent
-                    .frame(width: 300)
-                    .padding()
-                    .background(Theme.Color.cardBackground, in: RoundedRectangle(cornerRadius: Theme.Radius.card))
-            })
+            .contentShape(.contextMenuPreview, rowShape)
+            .contentShape(rowShape)
+            .contextMenu {
+                Button { onEdit() } label: { Label(S.editItem, systemImage: "pencil") }
+                Button { onDelete() } label: { Label(S.addToShoppingList, systemImage: "cart.badge.plus") }
+                Divider()
+                Button(role: .destructive) { onDelete() } label: { Label(S.delete, systemImage: "trash") }
+            }
     }
 
-    // MARK: - Card body
+    // MARK: - Card
 
-    @ViewBuilder
     private var cardContent: some View {
-        VStack(alignment: .leading, spacing: Theme.Space.sm) {
-            HStack(alignment: .top) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(item.name)
-                        .font(.headline)
-                    if !item.brand.isEmpty {
-                        Text(item.brand)
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                }
-                Spacer()
-                statusBadge
+        HStack(spacing: 14) {
+            thumbnail
+
+            VStack(alignment: .leading, spacing: 4) {
+                Text(item.name)
+                    .font(.headline)
+                    .foregroundStyle(Color.pantryText)
+                    .lineLimit(1)
+
+                metaLine
             }
 
-            switch item.freezeState {
-            case .normal:
-                normalCountdown
-            case .frozen:
-                frozenInfo
-            case .defrosted:
-                defrostedCountdown
-            }
+            Spacer(minLength: 0)
 
-            if showMoveToFridgeExpanded {
-                moveToFridgeStepper
+            if item.expiryDateUnknown {
+                missingDateBadge
+            } else {
+                PDaysLeftView(days: daysLeft, size: .md)
             }
         }
-        .padding(Theme.Space.lg)
-        .background(cardBackgroundColor, in: RoundedRectangle(cornerRadius: Theme.Radius.card))
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
+        .background(Color.pantrySurface, in: rowShape)
+        .overlay {
+            rowShape.strokeBorder(
+                isHighlighted ? Color.pantryAccent.opacity(0.45) : Color.pantrySep,
+                lineWidth: isHighlighted ? 1.5 : 0.75
+            )
+        }
+        .shadow(
+            color: isHighlighted
+                ? Color.pantryAccent.opacity(0.18)
+                : Color(UIColor(white: 0.08, alpha: 1)).opacity(0.06),
+            radius: isHighlighted ? 14 : 4,
+            x: 0,
+            y: isHighlighted ? 4 : 1
+        )
+        .clipShape(rowShape)
+        .accessibilityElement(children: .combine)
     }
 
-    // MARK: - Status badge
+    // MARK: - Thumbnail
 
-    private var statusBadge: some View {
-        Group {
-            switch item.freezeState {
-            case .frozen:
-                Label("Frozen", systemImage: "snowflake")
-                    .font(.caption).bold()
-                    .foregroundStyle(.blue)
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 4)
-                    .background(.blue.opacity(0.12), in: Capsule())
-            case .defrosted:
-                Label(S.cardDefrosted, systemImage: "thermometer.medium")
-                    .font(.caption).bold()
-                    .foregroundStyle(.orange)
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 4)
-                    .background(.orange.opacity(0.12), in: Capsule())
-            case .normal:
-                Text(daysLabel)
-                    .font(.caption).bold()
-                    .foregroundStyle(item.expiryStatus.color)
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 4)
-                    .background(item.expiryStatus.color.opacity(0.12), in: Capsule())
-            }
+    private var thumbnail: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .fill(thumbnailBg)
+                .frame(width: 44, height: 44)
+
+            Image(systemName: thumbnailSymbol)
+                .font(.system(size: 18, weight: .medium))
+                .foregroundStyle(thumbnailColor)
         }
     }
 
-    private var daysLabel: String {
-        let d = item.daysUntilExpiry
-        switch d {
-        case ..<0: return S.cardExpired
-        case 0:    return S.cardToday
-        case 1:    return S.cardTomorrow
-        default:   return S.cardDaysLeft(d)
-        }
+    private var thumbnailSymbol: String {
+        if item.isFrozen          { return "snowflake" }
+        if item.noExpiryDate      { return "leaf.fill" }
+        if item.expiryDateUnknown { return "calendar.badge.exclamationmark" }
+        if !item.category.isEmpty { return PantryShared.categorySymbol(for: item.category) }
+        return "basket.fill"
     }
 
-    // MARK: - State-specific rows
-
-    private var normalCountdown: some View {
-        HStack {
-            let d = item.daysUntilExpiry
-            Text(d < 0 ? S.cardExpired : "\(d)")
-                .font(.title2).bold()
-                .foregroundStyle(item.expiryStatus.color)
-            if d >= 0 {
-                Text(S.unitDaysLeft)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-        }
+    private var thumbnailColor: Color {
+        if item.expiryDateUnknown { return .pantrySoon }
+        if item.isFrozen          { return Color(hex: "#5AC8FA") }
+        return freshnessColor(for: daysLeft)
     }
 
-    private var frozenInfo: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            if let orig = item.originalExpiryDate {
-                Text("\(S.originalDate): \(orig, format: .dateTime.day().month().year())")
-                    .font(.caption)
-                    .foregroundStyle(.tertiary)
-            }
-            if let frozen = item.frozenDate {
-                Text("\(S.frozenSince): \(frozen, format: .dateTime.day().month())")
-                    .font(.caption)
-                    .foregroundStyle(.tertiary)
-            }
-        }
+    private var thumbnailBg: Color {
+        if item.expiryDateUnknown { return .pantrySoonBg }
+        if item.isFrozen          { return Color(hex: "#5AC8FA").opacity(0.14) }
+        return freshnessBgColor(for: daysLeft)
     }
 
-    private var defrostedCountdown: some View {
-        HStack {
-            let d = item.daysUntilExpiry
-            Text(d < 0 ? S.cardExpired : "\(d)")
-                .font(.title2).bold()
-                .foregroundStyle(d <= 1 ? .red : .orange)
-            Text(S.unitDaysLeft)
-                .font(.caption).foregroundStyle(.secondary)
-            Spacer()
-            if let orig = item.originalExpiryDate {
-                Text("\(S.originalDate): \(orig, format: .dateTime.day().month().year())")
-                    .font(.caption2).foregroundStyle(.tertiary)
+    // MARK: - Meta line
+
+    private var metaLine: some View {
+        HStack(spacing: 5) {
+            if !item.expiryDateUnknown && !item.isFrozen {
+                Circle()
+                    .fill(freshnessColor(for: daysLeft))
+                    .frame(width: 6, height: 6)
+            }
+
+            let meta = item.category.isEmpty ? item.brand : item.category
+            if !meta.isEmpty {
+                Text(meta)
+                    .font(.footnote)
+                    .foregroundStyle(Color.pantryTextMuted)
+                    .lineLimit(1)
+            }
+
+            if item.quantity > 1 {
+                Text("· ×\(item.quantity)")
+                    .font(.footnote)
+                    .foregroundStyle(Color.pantryTextMuted)
+            }
+
+            if !item.expiryDateUnknown && !item.isFrozen {
+                Text("·")
+                    .font(.footnote)
+                    .foregroundStyle(Color.pantryTextDim)
+
+                Text(item.expiryDate.pantryDisplayString())
+                    .font(.footnote)
+                    .foregroundStyle(Color.pantryTextDim)
+                    .lineLimit(1)
             }
         }
     }
 
-    // MARK: - Inline move-to-fridge stepper
+    // MARK: - Missing-date badge
 
-    private var moveToFridgeStepper: some View {
-        VStack(spacing: Theme.Space.sm) {
-            Text(S.useWithinDays)
-                .font(.caption)
-                .foregroundStyle(.secondary)
-            HStack(spacing: Theme.Space.xl) {
-                Button { if postFreezedays > 1 { postFreezedays -= 1 } } label: {
-                    Image(systemName: "minus.circle.fill")
-                        .font(.title2).foregroundStyle(.green)
-                }
-                Text("\(postFreezedays)")
-                    .font(.title).bold()
-                    .frame(minWidth: 32)
-                Text(postFreezedays == 1 ? "day" : "days")
-                    .font(.caption).foregroundStyle(.secondary)
-                Button { postFreezedays += 1 } label: {
-                    Image(systemName: "plus.circle.fill")
-                        .font(.title2).foregroundStyle(.green)
-                }
-            }
-            Button {
-                item.moveToFridge(days: postFreezedays)
-                showMoveToFridgeExpanded = false
-            } label: {
-                Label(S.moveToFridge, systemImage: "thermometer.medium")
-                    .font(.subheadline).bold()
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 10)
-                    .background(.green, in: RoundedRectangle(cornerRadius: Theme.Radius.button))
-                    .foregroundStyle(.black)
-            }
+    private var missingDateBadge: some View {
+        VStack(spacing: 2) {
+            Image(systemName: "calendar.badge.exclamationmark")
+                .font(.system(size: 16, weight: .medium))
+                .foregroundStyle(Color.pantrySoon)
+            Text(S.dateMissing)
+                .font(.system(size: 10, weight: .medium))
+                .foregroundStyle(Color.pantrySoon)
         }
-        .padding(Theme.Space.sm)
-        .background(.green.opacity(0.08), in: RoundedRectangle(cornerRadius: Theme.Radius.small))
+        .frame(minWidth: 44)
+    }
+}
+
+// MARK: - PDaysLeftView
+
+struct PDaysLeftView: View {
+    let days: Int
+    var size: Size = .md
+
+    enum Size {
+        case sm, md, lg, xl
+        var numeralSize: CGFloat { switch self { case .sm: 20; case .md: 28; case .lg: 40; case .xl: 56 } }
+        var labelSize: CGFloat   { switch self { case .sm: 10; case .md: 11; case .lg: 13; case .xl: 15 } }
+        var minWidth: CGFloat    { switch self { case .sm: 38; case .md: 44; case .lg: 56; case .xl: 72 } }
     }
 
-    // MARK: - Context menu items
-
-    @ViewBuilder
-    private var contextMenuItems: some View {
-        switch item.freezeState {
-        case .normal:
-            Button {
-                item.freeze()
-            } label: { Label(S.freezeItem, systemImage: "snowflake") }
-
-            Button { onEdit() } label: { Label(S.editItem, systemImage: "pencil") }
-
-            Divider()
-
-            Button(role: .destructive) { onDelete() } label: {
-                Label(S.delete, systemImage: "trash")
-            }
-
-        case .frozen:
-            Button {
-                postFreezedays = CategoryDefaults.postFreezeDefaultDays(for: item.category)
-                showMoveToFridgeExpanded = true
-            } label: { Label(S.moveToFridge, systemImage: "thermometer.medium") }
-
-            Button {
-                item.restoreOriginalDate()
-            } label: { Label(S.restoreOriginalDate, systemImage: "arrow.counterclockwise") }
-
-            Button { onEdit() } label: { Label(S.editItem, systemImage: "pencil") }
-
-        case .defrosted:
-            Button {
-                item.freeze()
-            } label: { Label(S.reFreeze, systemImage: "snowflake") }
-
-            Button {
-                item.restoreOriginalDate()
-            } label: { Label(S.restoreOriginalDate, systemImage: "arrow.counterclockwise") }
-
-            Button { onEdit() } label: { Label(S.editItem, systemImage: "pencil") }
-        }
+    private var color: Color {
+        if days < 0  { return .pantryExpired }
+        if days <= 2 { return .pantryExpiring }
+        if days <= 5 { return .pantrySoon }
+        return .pantryFresh
     }
 
-    // MARK: - Card background
+    private var numeralText: String {
+        days == 0 ? "·" : "\(abs(days))"
+    }
 
-    private var cardBackgroundColor: Color {
-        switch item.freezeState {
-        case .frozen:    return Theme.Color.frozen.opacity(0.08)
-        case .defrosted: return Theme.Color.defrosted.opacity(0.06)
-        case .normal:    return Theme.Color.cardBackground
+    private var labelText: String {
+        if days < 0  { return S.unitDaysAgo }
+        if days == 0 { return S.cardToday }
+        return S.unitDaysLeft
+    }
+
+    var body: some View {
+        VStack(spacing: 1) {
+            Text(numeralText)
+                .font(.system(size: size.numeralSize, weight: .semibold))
+                .monospacedDigit()
+                .tracking(-1.2)
+                .foregroundStyle(color)
+                .contentTransition(.numericText())
+
+            Text(labelText)
+                .font(.system(size: size.labelSize, weight: .medium))
+                .foregroundStyle(color.opacity(0.8))
+                .lineLimit(1)
         }
+        .frame(minWidth: size.minWidth)
+        .multilineTextAlignment(.center)
+    }
+}
+
+// MARK: - PPip
+
+struct PPip: View {
+    let days: Int
+    var diameter: CGFloat = 8
+
+    var body: some View {
+        Circle()
+            .fill(freshnessColor(for: days))
+            .frame(width: diameter, height: diameter)
+    }
+}
+
+// MARK: - PBadge
+
+struct PBadge: View {
+    enum BadgeSize { case sm, md, lg
+        var height: CGFloat  { switch self { case .sm: 18; case .md: 22; case .lg: 26 } }
+        var fontSize: CGFloat { switch self { case .sm: 11; case .md: 12; case .lg: 13 } }
+        var hPad: CGFloat    { switch self { case .sm: 7;  case .md: 9;  case .lg: 10 } }
+    }
+
+    let label: String
+    let days: Int
+    var size: BadgeSize = .md
+
+    var body: some View {
+        HStack(spacing: 4) {
+            Circle()
+                .fill(freshnessColor(for: days))
+                .frame(width: 5, height: 5)
+            Text(label)
+                .font(.system(size: size.fontSize, weight: .semibold))
+                .foregroundStyle(freshnessColor(for: days))
+        }
+        .padding(.horizontal, size.hPad)
+        .frame(height: size.height)
+        .background(freshnessBgColor(for: days), in: Capsule())
+    }
+}
+
+// MARK: - Color(hex:)
+
+extension Color {
+    init(hex string: String) {
+        let h = string.trimmingCharacters(in: CharacterSet.alphanumerics.inverted)
+        var int: UInt64 = 0
+        Scanner(string: h).scanHexInt64(&int)
+        let r = Double((int >> 16) & 0xFF) / 255
+        let g = Double((int >> 8)  & 0xFF) / 255
+        let b = Double(int         & 0xFF) / 255
+        self.init(red: r, green: g, blue: b)
     }
 }

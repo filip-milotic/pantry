@@ -492,6 +492,28 @@ enum S {
         isSv ? "Köpt för \(n) dagar sedan" : "Bought \(n) \(n == 1 ? "day" : "days") ago"
     }
 
+    // MARK: – Household sharing
+
+    static var householdHeader:        String { isSv ? "Hushåll"                                        : "Household" }
+    static var householdSubtitle:      String { isSv ? "Dela skafferiet med hushållsmedlemmar"          : "Share your pantry with household members" }
+    static var householdOwnerRole:     String { isSv ? "Ägare"                                          : "Owner" }
+    static var householdMemberRole:    String { isSv ? "Medlem"                                         : "Member" }
+    static var householdCreate:        String { isSv ? "Skapa hushåll"                                  : "Create Household" }
+    static var householdInvite:        String { isSv ? "Bjud in"                                        : "Invite" }
+    static var householdLeave:         String { isSv ? "Lämna hushåll"                                  : "Leave Household" }
+    static var householdDissolve:      String { isSv ? "Upplös hushåll"                                 : "Dissolve Household" }
+    static var householdFooter:        String { isSv ? "Hushållsmedlemmar delar samma skafferi i realtid via iCloud." : "Household members share the same pantry in real time via iCloud." }
+    static var householdCreating:      String { isSv ? "Skapar hushåll..."                              : "Creating household…" }
+    static var householdLeaveTitle:    String { isSv ? "Lämna hushåll?"                                 : "Leave Household?" }
+    static var householdLeaveMsg:      String { isSv ? "Du tappar åtkomst till det delade skafferiet."  : "You will lose access to the shared pantry." }
+    static var householdDissolveTitle: String { isSv ? "Upplös hushåll?"                                : "Dissolve Household?" }
+    static var householdDissolveMsg:   String { isSv ? "Alla medlemmar tappar åtkomst till det delade skafferiet." : "All members will lose access to the shared pantry." }
+
+    // MARK: – iCloud sync actions
+
+    static var syncNow:                String { isSv ? "Synkronisera nu"                                : "Sync Now" }
+    static var syncNowSub:             String { isSv ? "Skicka lokala ändringar till iCloud"            : "Push local changes to iCloud" }
+
     // MARK: – Share extension
 
     static var importingReceipt:      String { isSv ? "Importerar kvitto..."          : "Importing receipt…" }

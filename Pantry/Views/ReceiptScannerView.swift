@@ -59,8 +59,8 @@ extension ReceiptCameraCoordinator {
         set { objc_setAssociatedObject(self, &rOutputKey, newValue, .OBJC_ASSOCIATION_RETAIN) }
     }
 }
-private var rSessionKey = "rSession"
-private var rOutputKey  = "rOutput"
+private var rSessionKey: UInt8 = 0
+private var rOutputKey:  UInt8 = 0
 
 struct ReceiptScannerView: View {
     var onImage: (UIImage) -> Void

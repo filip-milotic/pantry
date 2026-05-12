@@ -67,7 +67,7 @@ extension DateCameraCoordinator {
         set { objc_setAssociatedObject(self, &dateCamKey, newValue, .OBJC_ASSOCIATION_RETAIN) }
     }
 }
-private var dateCamKey = "dateSession"
+private var dateCamKey: UInt8 = 0
 
 // MARK: - DateCompletionView
 

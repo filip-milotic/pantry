@@ -1,345 +1,880 @@
 import SwiftUI
 import SwiftData
 
-enum ItemFilter: String, CaseIterable {
-    case all, urgent, fresh
-    var label: String {
-        switch self {
-        case .all:    return S.total
-        case .urgent: return S.urgent
-        case .fresh:  return S.fresh
+struct HomeView: View {
+    @Binding var showAddFlow: Bool
+
+    @Environment(\.modelContext) private var modelContext
+    @Query(
+        filter: #Predicate<PantryItem> { $0.needsDateTriage == false },
+        sort: \PantryItem.expiryDate,
+        order: .forward
+    ) private var items: [PantryItem]
+    @Query(filter: #Predicate<PantryItem> {
+        $0.expiryDateUnknown == true && $0.needsDateTriage == false
+    }) private var missingExpiryItems: [PantryItem]
+    @Query(filter: #Predicate<PantryItem> { $0.needsDateTriage == true })
+    private var triageItems: [PantryItem]
+
+    @AppStorage(PantryShared.dateModePreferenceKey, store: PantryShared.sharedDefaults)
+    private var dateModeRaw = DateModePreference.estimatedDaysLeft.rawValue
+    @AppStorage("hasPlayedLaunchAnimation") private var hasPlayedLaunchAnimation = false
+
+    @State private var showSettings = false
+    @State private var isShowingStatistik = false
+    @State private var activeFilter: ItemFilter = .total
+    @State private var sortOption: SortOption = .daysLeft
+    @State private var showLaunchOverlay = true
+    @State private var launchContentVisible = false
+    @State private var launchIsExiting = false
+    @State private var searchText = ""
+    @State private var showTriageFlow = false
+    @State private var triageInitialCount = 0
+
+    // Shopping list
+    @State private var pendingDeleteItem: PantryItem?
+    @State private var pendingDeleteOutcome: LogOutcome?
+    @State private var showDeleteShoppingPrompt = false
+    @State private var itemToAddToList: ShoppingTarget?
+    @State private var shoppingQuantity = 1
+
+    private var searchFilteredItems: [PantryItem] {
+        guard !searchText.isEmpty else { return items }
+        return items.filter {
+            $0.name.localizedCaseInsensitiveContains(searchText) ||
+            $0.category.localizedCaseInsensitiveContains(searchText)
+        }
+    }
+
+    private var displayedItems: [PantryItem] {
+        sortOption.apply(to: activeFilter.apply(to: searchFilteredItems))
+    }
+
+    private var urgentCount: Int {
+        items.filter { $0.daysUntilExpiry <= 3 && !$0.expiryDateUnknown }.count
+    }
+
+    private var sortMenu: some View {
+        Menu {
+            ForEach(SortOption.allCases, id: \.self) { option in
+                sortMenuButton(option)
+            }
+        } label: {
+            Image(systemName: "arrow.up.arrow.down.circle.fill").imageScale(.large)
+        }
+        .accessibilityLabel(S.sortOptions)
+    }
+
+    private func sortMenuButton(_ option: SortOption) -> some View {
+        Button {
+            UISelectionFeedbackGenerator().selectionChanged()
+            withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) { sortOption = option }
+        } label: {
+            Label(option.title, systemImage: sortOption == option ? "checkmark" : option.icon)
+        }
+    }
+
+    // MARK: - Floating header pill
+
+    private var floatingHeaderPill: some View {
+        VStack(spacing: 10) {
+            // Title row + action buttons
+            HStack(spacing: 14) {
+                HStack(spacing: 7) {
+                    Image(systemName: "basket.fill")
+                        .font(.system(size: 14, weight: .bold))
+                        .foregroundStyle(Color.pantryAccent)
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(S.pantry)
+                            .font(.system(size: 17, weight: .bold))
+                            .foregroundStyle(Color.pantryText)
+                        if !items.isEmpty {
+                            Text(S.itemCount(items.count))
+                                .font(.system(size: 11, weight: .medium))
+                                .foregroundStyle(Color.pantryTextMuted)
+                                .contentTransition(.numericText())
+                        }
+                    }
+                }
+
+                Spacer()
+
+                sortMenu
+                    .foregroundStyle(Color.pantryAccent)
+                    .font(.system(size: 18))
+
+                Button {
+                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                    isShowingStatistik = true
+                } label: {
+                    Image(systemName: "chart.bar.fill")
+                        .font(.system(size: 18))
+                        .foregroundStyle(Color.pantryAccent)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(S.statistics)
+
+                Button {
+                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                    showSettings = true
+                } label: {
+                    Image(systemName: "gearshape.fill")
+                        .font(.system(size: 18))
+                        .foregroundStyle(Color.pantryAccent)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(S.settingsTitle)
+            }
+
+            // Search field
+            HStack(spacing: 8) {
+                Image(systemName: "magnifyingglass")
+                    .font(.system(size: 14, weight: .medium))
+                    .foregroundStyle(Color.pantryTextMuted)
+
+                TextField(S.searchItems, text: $searchText)
+                    .font(.subheadline)
+                    .autocorrectionDisabled()
+                    .textInputAutocapitalization(.never)
+
+                if !searchText.isEmpty {
+                    Button {
+                        withAnimation(.spring(response: 0.25, dampingFraction: 0.7)) {
+                            searchText = ""
+                        }
+                    } label: {
+                        Image(systemName: "xmark.circle.fill")
+                            .font(.system(size: 15))
+                            .foregroundStyle(Color.pantryTextMuted)
+                    }
+                    .buttonStyle(.plain)
+                    .transition(.scale.combined(with: .opacity))
+                }
+            }
+            .padding(.horizontal, 10)
+            .padding(.vertical, 9)
+            .background(Color.primary.opacity(0.06), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
+        .background {
+            RoundedRectangle(cornerRadius: 22, style: .continuous)
+                .fill(.ultraThinMaterial)
+                .overlay {
+                    RoundedRectangle(cornerRadius: 22, style: .continuous)
+                        .strokeBorder(Color.white.opacity(0.30), lineWidth: 1)
+                }
+                .shadow(color: Color.black.opacity(0.07), radius: 16, x: 0, y: 4)
+        }
+        .padding(.horizontal, 12)
+        .padding(.top, 8)
+        .padding(.bottom, 4)
+    }
+
+    private var widgetRefreshKey: String {
+        items
+            .map { "\($0.id.uuidString)|\($0.expiryDate.timeIntervalSince1970)|\($0.addedDate.timeIntervalSince1970)|\($0.dateModeRaw ?? "")" }
+            .joined(separator: ",")
+    }
+
+    var body: some View {
+        NavigationStack {
+            Group {
+                if items.isEmpty && triageItems.isEmpty {
+                    emptyState
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .background(Color.pantryBgGroup)
+                } else {
+                    mainList
+                }
+            }
+            .safeAreaInset(edge: .top, spacing: 0) {
+                floatingHeaderPill
+                    .background(Color.pantryBgGroup)
+            }
+            .scaleEffect(showLaunchOverlay ? 0.985 : 1)
+            .blur(radius: showLaunchOverlay ? 8 : 0)
+            .opacity(showLaunchOverlay ? 0.94 : 1)
+            .animation(.easeOut(duration: 0.28), value: showLaunchOverlay)
+            .toolbar(.hidden, for: .navigationBar)
+            .sheet(isPresented: $showSettings) {
+                SettingsView()
+            }
+            .sheet(isPresented: $isShowingStatistik) {
+                NavigationStack { StatisticsView() }
+            }
+            .sheet(item: $itemToAddToList) { target in
+                QuantityPickerSheet(
+                    itemName: target.name,
+                    quantity: $shoppingQuantity
+                ) {
+                    addToShoppingList(name: target.name, quantity: shoppingQuantity)
+                    itemToAddToList = nil
+                    shoppingQuantity = 1
+                } onCancel: {
+                    itemToAddToList = nil
+                    shoppingQuantity = 1
+                }
+            }
+            .alert(
+                S.addToListQuestion,
+                isPresented: $showDeleteShoppingPrompt,
+                presenting: pendingDeleteItem
+            ) { item in
+                Button(S.addToList) {
+                    addToShoppingList(name: item.name, quantity: 1)
+                    executeDelete()
+                }
+                Button(S.skip, role: .destructive) {
+                    executeDelete()
+                }
+                Button(S.cancel, role: .cancel) {
+                    pendingDeleteItem = nil
+                    pendingDeleteOutcome = nil
+                }
+            } message: { _ in
+                Text(S.addToListMessage)
+            }
+            .fullScreenCover(isPresented: $showTriageFlow) {
+                ReceiptTriageView(items: triageItems) {
+                    showTriageFlow = false
+                }
+            }
+            .task(id: widgetRefreshKey) {
+                PantryShared.reloadWidgets()
+            }
+            .overlay {
+                if showLaunchOverlay {
+                    LaunchOverlayView(
+                        isContentVisible: launchContentVisible,
+                        isExiting: launchIsExiting
+                    )
+                    .transition(.opacity.combined(with: .scale(scale: 1.02)))
+                    .zIndex(1)
+                }
+            }
+            .onAppear {
+                if hasPlayedLaunchAnimation { showLaunchOverlay = false }
+            }
+            .task {
+                playLaunchAnimationIfNeeded()
+            }
+        }
+        .toolbar(.hidden, for: .tabBar)
+    }
+
+    // MARK: - Main list
+
+    private var mainList: some View {
+        List {
+            Section {
+                StatsRow(items: items, activeFilter: $activeFilter)
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
+            }
+
+            if !triageItems.isEmpty && searchText.isEmpty {
+                Section {
+                    TriageBanner(count: triageItems.count) {
+                        triageInitialCount = triageItems.count
+                        showTriageFlow = true
+                    }
+                    .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 4, trailing: 16))
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
+                }
+            }
+
+            if !missingExpiryItems.isEmpty && searchText.isEmpty {
+                Section {
+                    Label(S.missingDatesCount(missingExpiryItems.count),
+                          systemImage: "calendar.badge.exclamationmark")
+                        .foregroundStyle(.orange)
+                        .listRowBackground(Color.clear)
+                        .listRowSeparator(.hidden)
+                        .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 4, trailing: 16))
+                        .onTapGesture {
+                            triageInitialCount = missingExpiryItems.count
+                            showTriageFlow = true
+                        }
+                }
+            }
+
+            if urgentCount > 0 && searchText.isEmpty && activeFilter != .fresh {
+                Section {
+                    UrgentBanner(count: urgentCount)
+                        .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 4, trailing: 16))
+                        .listRowBackground(Color.clear)
+                        .listRowSeparator(.hidden)
+                }
+            }
+
+            if displayedItems.isEmpty {
+                Section {
+                    VStack(spacing: 12) {
+                        if searchText.isEmpty {
+                            Text(activeFilter.emptyMessage)
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
+                        } else {
+                            Image(systemName: "magnifyingglass")
+                                .font(.system(size: 32, weight: .light))
+                                .foregroundStyle(.secondary)
+                            Text(S.noMatchesSearch)
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
+                                .multilineTextAlignment(.center)
+                            if activeFilter != .total {
+                                Text(S.trySwitchFilter)
+                                    .font(.caption)
+                                    .foregroundStyle(.tertiary)
+                            }
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .center)
+                    .padding(.vertical, 24)
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
+                }
+            } else {
+                Section {
+                    ForEach(displayedItems) { item in
+                        ItemCardView(
+                            item: item,
+                            onDelete: { promptDelete(item, outcome: nil) },
+                            onEdit: { showAddFlow = true }
+                        )
+                        .id(item.id)
+                        .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
+                        .listRowBackground(Color.clear)
+                        .listRowSeparator(.hidden)
+                        .transition(
+                            .asymmetric(
+                                insertion: .move(edge: .top).combined(with: .opacity),
+                                removal: .opacity
+                            )
+                        )
+                        .swipeActions(edge: .leading, allowsFullSwipe: true) {
+                            Button {
+                                promptDelete(item, outcome: .consumed)
+                            } label: {
+                                Label(S.ateIt, systemImage: "checkmark.circle.fill")
+                            }
+                            .tint(.pantryFresh)
+                        }
+                        .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                            Button {
+                                promptDelete(item, outcome: .discarded)
+                            } label: {
+                                Label(S.hadToToss, systemImage: "trash.fill")
+                            }
+                            .tint(.pantryExpiring)
+                        }
+                    }
+                } header: {
+                    HStack {
+                        Text(S.itemCount(displayedItems.count).uppercased())
+                            .font(.system(size: 13, weight: .semibold))
+                            .tracking(0.5)
+                            .foregroundStyle(Color.pantryTextMuted)
+                            .textCase(nil)
+
+                        Spacer()
+
+                        HStack(spacing: 5) {
+                            Image(systemName: sortOption.icon)
+                            Text(sortOption.shortTitle)
+                        }
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(Color.pantryAccent)
+                    }
+                    .padding(.horizontal, 4)
+                }
+            }
+        }
+        .listStyle(.plain)
+        .scrollContentBackground(.hidden)
+        .background(Color.pantryBgGroup)
+        .contentMargins(.bottom, 100, for: .scrollContent)
+        .animation(.spring(response: 0.3, dampingFraction: 0.7), value: activeFilter)
+        .animation(.spring(response: 0.3, dampingFraction: 0.7), value: searchText)
+        .animation(.spring(response: 0.3, dampingFraction: 0.7), value: sortOption)
+    }
+
+    // MARK: - Empty state
+
+    private var emptyState: some View {
+        VStack(spacing: 24) {
+            Spacer()
+
+            Image(systemName: "cart.badge.plus")
+                .font(.system(size: 56))
+                .foregroundStyle(Color.pantryAccent.opacity(0.7))
+                .accessibilityHidden(true)
+
+            VStack(spacing: 8) {
+                Text(S.emptyPantryTitle)
+                    .font(.title2.bold())
+                Text(S.emptyPantrySub)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+            }
+
+            VStack(spacing: 12) {
+                Button {
+                    UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                    showAddFlow = true
+                } label: {
+                    Label(S.scanItem, systemImage: "barcode.viewfinder")
+                        .font(.system(size: 17, weight: .semibold))
+                        .foregroundStyle(Color.pantryOnAccent)
+                        .frame(maxWidth: 280)
+                        .frame(height: 52)
+                        .background(Color.pantryAccent, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                        .shadow(color: Color(red: 0.76, green: 0.54, blue: 0.12).opacity(0.22), radius: 8, x: 0, y: 2)
+                }
+                .buttonStyle(.plain)
+
+                Button {
+                    UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                    showAddFlow = true
+                } label: {
+                    Label(S.addManually, systemImage: "plus")
+                        .font(.system(size: 17, weight: .semibold))
+                        .foregroundStyle(Color.pantryAccent)
+                        .frame(maxWidth: 280)
+                        .frame(height: 52)
+                        .background(Color.pantryAccentBg, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                }
+                .buttonStyle(.plain)
+            }
+
+            Spacer()
+            Spacer()
+        }
+        .padding(.horizontal, 40)
+    }
+
+    // MARK: - Helpers
+
+    private func promptDelete(_ item: PantryItem, outcome: LogOutcome?) {
+        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+        pendingDeleteItem = item
+        pendingDeleteOutcome = outcome
+        showDeleteShoppingPrompt = true
+    }
+
+    private func executeDelete() {
+        guard let item = pendingDeleteItem else { return }
+        if let outcome = pendingDeleteOutcome {
+            let log = ConsumptionLog(
+                productName: item.name,
+                category: item.category.isEmpty ? "Other" : item.category,
+                addedDate: item.addedDate,
+                loggedDate: .now,
+                actualDuration: item.daysSincePurchase,
+                outcome: outcome
+            )
+            withAnimation {
+                modelContext.insert(log)
+                modelContext.delete(item)
+            }
+        } else {
+            withAnimation {
+                modelContext.delete(item)
+            }
+        }
+        pendingDeleteItem = nil
+        pendingDeleteOutcome = nil
+    }
+
+    private func addToShoppingList(name: String, quantity: Int) {
+        let entry = ShoppingListItem(name: name, quantity: quantity)
+        modelContext.insert(entry)
+    }
+
+    private func playLaunchAnimationIfNeeded() {
+        guard showLaunchOverlay, !hasPlayedLaunchAnimation else {
+            showLaunchOverlay = false
+            return
+        }
+
+        withAnimation(.spring(response: 0.42, dampingFraction: 0.8)) {
+            launchContentVisible = true
+        }
+
+        Task {
+            try? await Task.sleep(for: .milliseconds(520))
+            await MainActor.run {
+                withAnimation(.easeInOut(duration: 0.22)) {
+                    launchIsExiting = true
+                }
+            }
+            try? await Task.sleep(for: .milliseconds(140))
+            await MainActor.run {
+                withAnimation(.easeOut(duration: 0.18)) {
+                    showLaunchOverlay = false
+                }
+                hasPlayedLaunchAnimation = true
+            }
         }
     }
 }
 
-enum ItemSort: String, CaseIterable {
+// MARK: - Quantity Picker Sheet
+
+private struct QuantityPickerSheet: View {
+    let itemName: String
+    @Binding var quantity: Int
+    let onAdd: () -> Void
+    let onCancel: () -> Void
+
+    @AppStorage("app_language") private var appLang = "en"
+
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: 32) {
+                VStack(spacing: 6) {
+                    Text(itemName)
+                        .font(.title3.weight(.semibold))
+                    Text(S.howMany)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
+                .padding(.top, 8)
+
+                HStack(spacing: 28) {
+                    Button {
+                        if quantity > 1 {
+                            UISelectionFeedbackGenerator().selectionChanged()
+                            quantity -= 1
+                        }
+                    } label: {
+                        Image(systemName: "minus.circle.fill")
+                            .font(.system(size: 36))
+                            .foregroundStyle(quantity > 1 ? Color.pantryAccent : .secondary)
+                    }
+                    .buttonStyle(.plain)
+
+                    Text("\(quantity)")
+                        .font(.system(size: 48, weight: .bold, design: .rounded))
+                        .frame(minWidth: 60)
+                        .contentTransition(.numericText())
+
+                    Button {
+                        if quantity < 99 {
+                            UISelectionFeedbackGenerator().selectionChanged()
+                            quantity += 1
+                        }
+                    } label: {
+                        Image(systemName: "plus.circle.fill")
+                            .font(.system(size: 36))
+                            .foregroundStyle(quantity < 99 ? Color.pantryAccent : .secondary)
+                    }
+                    .buttonStyle(.plain)
+                }
+                .animation(.spring(response: 0.28, dampingFraction: 0.7), value: quantity)
+
+                Button(action: onAdd) {
+                    Text(S.add)
+                        .font(.system(size: 17, weight: .semibold))
+                        .foregroundStyle(Color.pantryOnAccent)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 52)
+                        .background(Color.pantryAccent, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                }
+                .buttonStyle(.plain)
+                .padding(.horizontal, 24)
+
+                Spacer()
+            }
+            .padding(.top, 24)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button(S.cancel, action: onCancel)
+                        .foregroundStyle(Color.pantryAccent)
+                }
+            }
+        }
+        .presentationDetents([.height(320)])
+        .presentationDragIndicator(.visible)
+    }
+}
+
+// MARK: - Filter & Sort
+
+private enum ItemFilter {
+    case total, urgent, fresh
+
+    func apply(to items: [PantryItem]) -> [PantryItem] {
+        switch self {
+        case .total:  return items
+        case .urgent: return items.filter { $0.daysUntilExpiry <= 7 && !$0.expiryDateUnknown }
+        case .fresh:  return items.filter { $0.daysUntilExpiry > 7 && !$0.expiryDateUnknown }
+        }
+    }
+
+    var emptyMessage: String {
+        switch self {
+        case .total:  return S.noItems
+        case .urgent: return S.noUrgent
+        case .fresh:  return S.noFresh
+        }
+    }
+}
+
+private enum SortOption: CaseIterable {
     case daysLeft, name, category
-    var label: String {
+
+    var title: String {
         switch self {
         case .daysLeft:  return S.daysLeft
         case .name:      return S.nameSort
         case .category:  return S.category
         }
     }
+
+    var shortTitle: String {
+        switch self {
+        case .daysLeft:  return S.daysLeft
+        case .name:      return S.aToZ
+        case .category:  return S.category
+        }
+    }
+
     var icon: String {
         switch self {
         case .daysLeft:  return "clock"
         case .name:      return "textformat.abc"
-        case .category:  return "tag"
+        case .category:  return "square.grid.2x2"
+        }
+    }
+
+    func apply(to items: [PantryItem]) -> [PantryItem] {
+        switch self {
+        case .daysLeft:
+            return items.sorted {
+                if $0.daysUntilExpiry == $1.daysUntilExpiry {
+                    return $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending
+                }
+                return $0.daysUntilExpiry < $1.daysUntilExpiry
+            }
+        case .name:
+            return items.sorted {
+                $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending
+            }
+        case .category:
+            return items.sorted {
+                let l = $0.category.isEmpty ? "Uncategorized" : $0.category
+                let r = $1.category.isEmpty ? "Uncategorized" : $1.category
+                let cmp = l.localizedCaseInsensitiveCompare(r)
+                if cmp == .orderedSame {
+                    return $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending
+                }
+                return cmp == .orderedAscending
+            }
         }
     }
 }
 
-struct HomeView: View {
-    @Binding var showAddFlow: Bool
-    @Query private var allItems: [PantryItem]
-    @Environment(\.modelContext) private var context
+// MARK: - Stats Row
 
-    @State private var searchText    = ""
-    @State private var activeFilter: ItemFilter = .all
-    @State private var activeSort:   ItemSort   = .daysLeft
-    @State private var showSettings     = false
-    @State private var showStats        = false
-    @State private var editingItem: PantryItem? = nil
-    @State private var categoryService  = CategoryService()
+private struct StatsRow: View {
+    let items: [PantryItem]
+    @Binding var activeFilter: ItemFilter
 
-    private var searchFiltered: [PantryItem] {
-        let base = allItems.filter { !$0.name.isEmpty }
-        guard !searchText.isEmpty else { return base }
-        return base.filter {
-            $0.name.localizedCaseInsensitiveContains(searchText) ||
-            $0.brand.localizedCaseInsensitiveContains(searchText)
-        }
-    }
-
-    private var urgentCount: Int { searchFiltered.filter { $0.daysUntilExpiry <= 3 }.count }
-    private var freshCount:  Int { searchFiltered.filter { $0.daysUntilExpiry  > 3 }.count }
-
-    private var filtered: [PantryItem] {
-        let base: [PantryItem]
-        switch activeFilter {
-        case .all:    base = searchFiltered
-        case .urgent: base = searchFiltered.filter { $0.daysUntilExpiry <= 3 }
-        case .fresh:  base = searchFiltered.filter { $0.daysUntilExpiry  > 3 }
-        }
-        switch activeSort {
-        case .daysLeft:  return base.sorted { $0.expiryDate < $1.expiryDate }
-        case .name:      return base.sorted { $0.name.localizedCompare($1.name) == .orderedAscending }
-        case .category:  return base.sorted { $0.category.localizedCompare($1.category) == .orderedAscending }
-        }
-    }
-
-    private var expiringWithin3Count: Int {
-        allItems.filter { $0.daysUntilExpiry >= 0 && $0.daysUntilExpiry <= 3 }.count
-    }
+    private var expiredCount: Int { items.filter { $0.daysUntilExpiry < 0 && !$0.expiryDateUnknown }.count }
+    private var urgentCount:  Int { items.filter { $0.daysUntilExpiry >= 0 && $0.daysUntilExpiry <= 7 && !$0.expiryDateUnknown }.count }
+    private var freshCount:   Int { items.filter { $0.daysUntilExpiry > 7 && !$0.expiryDateUnknown }.count }
 
     var body: some View {
-        ZStack(alignment: .top) {
-            Color(.systemGroupedBackground).ignoresSafeArea()
-
-            VStack(spacing: 0) {
-                headerBar
-                    .padding(.horizontal, 16)
-                    .padding(.top, 12)
-                    .padding(.bottom, 10)
-
-                searchBar
-                    .padding(.horizontal, 16)
-                    .padding(.bottom, 12)
-
-                statTiles
-                    .padding(.horizontal, 16)
-                    .padding(.bottom, 10)
-
-                if expiringWithin3Count > 0 && searchText.isEmpty && activeFilter == .all {
-                    expiringBanner
-                        .padding(.horizontal, 16)
-                        .padding(.bottom, 10)
-                        .transition(.opacity.combined(with: .move(edge: .top)))
-                }
-
-                listSectionHeader
-                    .padding(.horizontal, 20)
-                    .padding(.bottom, 4)
-
-                if filtered.isEmpty {
-                    emptyState
-                        .transition(.opacity)
-                } else {
-                    List {
-                        ForEach(filtered) { item in
-                            ItemCardView(
-                                item: item,
-                                onDelete: { delete(item) },
-                                onEdit:   { editingItem = item }
-                            )
-                            .transition(.asymmetric(
-                                insertion: .move(edge: .top).combined(with: .opacity),
-                                removal: .opacity
-                            ))
-                            .swipeActions(edge: .leading, allowsFullSwipe: true) {
-                                Button { logAndDelete(item, outcome: .consumed) } label: {
-                                    Label(S.ateIt, systemImage: "checkmark.circle.fill")
-                                }
-                                .tint(.pantryFresh)
-                            }
-                            .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-                                Button(role: .destructive) { logAndDelete(item, outcome: .discarded) } label: {
-                                    Label(S.hadToToss, systemImage: "trash")
-                                }
-                                .tint(.pantryExpired)
-                            }
-                            .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
-                            .listRowBackground(Color.clear)
-                            .listRowSeparator(.hidden)
-                        }
-                    }
-                    .listStyle(.plain)
-                    .scrollContentBackground(.hidden)
-                    .animation(.spring(response: 0.3, dampingFraction: 0.7), value: activeFilter)
-                    .animation(.spring(response: 0.3, dampingFraction: 0.7), value: searchText)
-                    .animation(.spring(response: 0.3, dampingFraction: 0.7), value: activeSort)
-                }
-            }
-        }
-        // Sheets
-        .sheet(isPresented: $showSettings) {
-            SettingsView()
-        }
-        .sheet(isPresented: $showStats) {
-            NavigationStack { StatisticsView() }
-        }
-        .sheet(item: $editingItem) { item in
-            AddItemView(
-                itemType: item.isFrozen ? .frozen : (item.estimatedDuration != nil ? .freshProduce : .hasDate),
-                initialBarcode: item.barcode,
-                initialDate: item.expiryDate,
-                onSave: { _ in }
-            )
-        }
-    }
-
-    // MARK: - Header bar
-
-    private var headerBar: some View {
-        HStack(alignment: .center) {
-            HStack(spacing: 8) {
-                Image(systemName: "basket.fill")
-                    .font(.title3)
-                    .foregroundStyle(Color.pantryAccent)
-                Text("Pantry")
-                    .font(.title3).bold()
-            }
-            Spacer()
-            HStack(spacing: 4) {
-                Menu {
-                    ForEach(ItemSort.allCases, id: \.self) { sort in
-                        Button {
-                            withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
-                                activeSort = sort
-                            }
-                        } label: {
-                            Label(sort.label, systemImage: activeSort == sort ? "checkmark" : sort.icon)
-                        }
-                    }
-                } label: {
-                    Image(systemName: "arrow.up.arrow.down")
-                        .font(.system(size: 16, weight: .medium))
-                        .foregroundStyle(Color.primary)
-                        .frame(width: 36, height: 36)
-                        .background(Color(.systemBackground), in: RoundedRectangle(cornerRadius: 10))
-                }
-                headerButton("chart.bar.fill") { showStats = true }
-                headerButton("gearshape.fill") { showSettings = true }
-            }
-        }
-    }
-
-    private func headerButton(_ icon: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Image(systemName: icon)
-                .font(.system(size: 16, weight: .medium))
-                .foregroundStyle(Color.primary)
-                .frame(width: 36, height: 36)
-                .background(Color(.systemBackground), in: RoundedRectangle(cornerRadius: 10))
-        }
-    }
-
-    // MARK: - Search bar
-
-    private var searchBar: some View {
-        HStack(spacing: 8) {
-            Image(systemName: "magnifyingglass")
-                .foregroundStyle(.tertiary)
-            TextField(S.searchItems, text: $searchText)
-                .font(.subheadline)
-        }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 10)
-        .background(Color(.systemBackground), in: RoundedRectangle(cornerRadius: 12))
-    }
-
-    // MARK: - Stat tiles
-
-    private var statTiles: some View {
         HStack(spacing: 10) {
-            statTile(value: allItems.count, label: S.total,  isSelected: activeFilter == .all,    accent: .pantryAccent) {
-                withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) { activeFilter = .all }
+            StatCard(value: items.count, label: S.total, color: .pantryAccent, isSelected: activeFilter == .total) {
+                UISelectionFeedbackGenerator().selectionChanged()
+                withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) { activeFilter = .total }
             }
-            statTile(value: urgentCount,    label: S.urgent, isSelected: activeFilter == .urgent, accent: .pantryExpired) {
+            StatCard(value: expiredCount + urgentCount, label: S.urgent, color: expiredCount > 0 ? .pantryExpired : .pantryExpiring, isSelected: activeFilter == .urgent) {
+                UISelectionFeedbackGenerator().selectionChanged()
                 withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) { activeFilter = .urgent }
             }
-            statTile(value: freshCount,     label: S.fresh,  isSelected: activeFilter == .fresh,  accent: .pantryFresh) {
+            StatCard(value: freshCount, label: S.fresh, color: .pantryFresh, isSelected: activeFilter == .fresh) {
+                UISelectionFeedbackGenerator().selectionChanged()
                 withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) { activeFilter = .fresh }
             }
         }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 10)
     }
+}
 
-    private func statTile(value: Int, label: String, isSelected: Bool, accent: Color, action: @escaping () -> Void) -> some View {
+private struct StatCard: View {
+    let value: Int
+    let label: String
+    let color: Color
+    let isSelected: Bool
+    let action: () -> Void
+
+    private let shape = RoundedRectangle(cornerRadius: 14, style: .continuous)
+
+    var body: some View {
         Button(action: action) {
-            VStack(spacing: 2) {
+            VStack(spacing: 4) {
                 Text("\(value)")
-                    .font(.title2).bold()
-                    .foregroundStyle(isSelected ? .white : accent)
+                    .font(.system(size: 22, weight: .bold))
+                    .monospacedDigit()
+                    .foregroundStyle(isSelected ? Color.pantryOnAccent : color)
                     .contentTransition(.numericText())
                 Text(label)
-                    .font(.caption)
-                    .foregroundStyle(isSelected ? .white.opacity(0.85) : .secondary)
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundStyle(isSelected ? Color.pantryOnAccent.opacity(0.75) : Color.pantryTextMuted)
             }
             .frame(maxWidth: .infinity)
-            .padding(.vertical, 12)
-            .background(
-                RoundedRectangle(cornerRadius: 14)
-                    .fill(isSelected ? accent : Color(.systemBackground))
-                    .animation(.spring(response: 0.3, dampingFraction: 0.7), value: isSelected)
+            .padding(.vertical, 14)
+            .background(isSelected ? color : Color.pantrySurface, in: shape)
+            .overlay {
+                shape.strokeBorder(isSelected ? Color.clear : Color.pantrySep, lineWidth: 0.75)
+            }
+            .shadow(
+                color: isSelected ? color.opacity(0.28) : Color(UIColor(white: 0.08, alpha: 1)).opacity(0.04),
+                radius: isSelected ? 6 : 2,
+                x: 0, y: isSelected ? 3 : 1
             )
+            .scaleEffect(isSelected ? 1.0 : 0.985)
         }
         .buttonStyle(.plain)
     }
+}
 
-    // MARK: - Expiring banner
+// MARK: - Launch Overlay
 
-    private var expiringBanner: some View {
+private struct LaunchOverlayView: View {
+    let isContentVisible: Bool
+    let isExiting: Bool
+
+    var body: some View {
+        ZStack {
+            Color.pantryBg
+                .overlay {
+                    LinearGradient(
+                        colors: [
+                            Color.pantryAccent.opacity(0.10),
+                            Color.clear,
+                            Color.pantryAccentSoft.opacity(0.06)
+                        ],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    )
+                }
+                .overlay {
+                    Circle()
+                        .fill(Color.pantryAccentSoft.opacity(0.16))
+                        .frame(width: 220, height: 220)
+                        .blur(radius: 40)
+                        .offset(y: isContentVisible ? -6 : 8)
+                        .scaleEffect(isExiting ? 1.35 : (isContentVisible ? 1 : 0.72))
+                        .opacity(isExiting ? 0 : 1)
+                }
+                .ignoresSafeArea()
+
+            VStack(spacing: 16) {
+                ZStack {
+                    RoundedRectangle(cornerRadius: 34, style: .continuous)
+                        .fill(Color.pantrySurface.opacity(0.92))
+                        .frame(width: 108, height: 108)
+                        .shadow(color: Color(UIColor(white: 0.08, alpha: 1)).opacity(0.08), radius: 24, y: 10)
+
+                    RoundedRectangle(cornerRadius: 28, style: .continuous)
+                        .fill(
+                            LinearGradient(
+                                colors: [Color.pantryAccent.opacity(0.18), Color.pantryAccentSoft.opacity(0.10)],
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            )
+                        )
+                        .frame(width: 88, height: 88)
+                        .overlay {
+                            RoundedRectangle(cornerRadius: 28, style: .continuous)
+                                .stroke(Color.pantrySep, lineWidth: 1)
+                        }
+
+                    Image(systemName: "basket.fill")
+                        .font(.system(size: 34, weight: .semibold))
+                        .foregroundStyle(Color.pantryAccent)
+                }
+                .scaleEffect(isExiting ? 0.9 : (isContentVisible ? 1 : 0.78))
+                .opacity(isExiting ? 0 : 1)
+                .rotationEffect(.degrees(isContentVisible ? 0 : -8))
+
+                VStack(spacing: 4) {
+                    Text(S.pantry)
+                        .font(.system(size: 28, weight: .bold))
+                        .foregroundStyle(Color.pantryText)
+                    Text(S.expiryTracking)
+                        .font(.system(size: 15, weight: .regular))
+                        .foregroundStyle(Color.pantryTextMuted)
+                }
+                .opacity(isExiting ? 0 : (isContentVisible ? 1 : 0))
+                .blur(radius: isContentVisible ? 0 : 6)
+                .offset(y: isExiting ? -10 : (isContentVisible ? 0 : 10))
+            }
+            .scaleEffect(isExiting ? 0.96 : 1)
+        }
+    }
+}
+
+// MARK: - Banners
+
+private struct TriageBanner: View {
+    let count: Int
+    let onContinue: () -> Void
+
+    private let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Image(systemName: "calendar.badge.exclamationmark")
+                .foregroundStyle(.orange)
+            Text(S.triageBannerText(count))
+                .font(.footnote.weight(.medium))
+                .foregroundStyle(Color.pantryText)
+            Spacer()
+            Button(S.triageBannerContinue, action: onContinue)
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(.orange)
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+        .background(Color.orange.opacity(0.10), in: shape)
+        .overlay { shape.strokeBorder(Color.orange.opacity(0.25), lineWidth: 0.75) }
+    }
+}
+
+private struct UrgentBanner: View {
+    let count: Int
+
+    private let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
+
+    var body: some View {
         HStack(spacing: 10) {
             Image(systemName: "exclamationmark.circle.fill")
                 .foregroundStyle(Color.pantryExpiring)
-            Text(S.expiringWithin3(expiringWithin3Count))
-                .font(.subheadline)
-                .foregroundStyle(Color.pantryExpiring)
+            Text(S.expiringWithin3(count))
+                .font(.footnote.weight(.medium))
+                .foregroundStyle(Color.pantryText)
             Spacer()
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 10)
-        .background(Color.pantryExpiringBg, in: RoundedRectangle(cornerRadius: 12))
+        .background(Color.pantryExpiringBg, in: shape)
+        .overlay { shape.strokeBorder(Color.pantryExpiring.opacity(0.25), lineWidth: 0.75) }
     }
+}
 
-    // MARK: - Section header
-
-    private var listSectionHeader: some View {
-        HStack {
-            Text("\(filtered.count) FÖREMÅL")
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(.secondary)
-            Spacer()
-            Menu {
-                ForEach(ItemSort.allCases, id: \.self) { sort in
-                    Button {
-                        withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
-                            activeSort = sort
-                        }
-                    } label: {
-                        Label(sort.label, systemImage: activeSort == sort ? "checkmark" : sort.icon)
-                    }
-                }
-            } label: {
-                Label(activeSort.label, systemImage: activeSort.icon)
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(Color.pantryAccent)
-            }
-        }
-    }
-
-    // MARK: - Empty state
-
-    private var emptyState: some View {
-        VStack(spacing: 16) {
-            Spacer()
-            Image(systemName: "basket")
-                .font(.system(size: 48))
-                .foregroundStyle(.tertiary)
-            Text(S.emptyPantryTitle).font(.headline)
-            Text(S.emptyPantrySub)
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-            Button(S.addFirstItem) { showAddFlow = true }
-                .buttonStyle(.borderedProminent)
-                .tint(.pantryAccent)
-            Spacer()
-        }
-        .padding()
-        .frame(maxWidth: .infinity)
-    }
-
-    // MARK: - Helpers
-
-    private func logAndDelete(_ item: PantryItem, outcome: LogOutcome) {
-        let duration = Calendar.current.dateComponents([.day], from: item.purchaseDate ?? item.expiryDate, to: Date()).day ?? 0
-        let log = ConsumptionLog(
-            productName: item.name,
-            category: item.category,
-            addedDate: item.purchaseDate ?? Date(),
-            loggedDate: Date(),
-            actualDuration: max(0, duration),
-            outcome: outcome
-        )
-        context.insert(log)
-        context.delete(item)
-        try? context.save()
-    }
-
-    private func delete(_ item: PantryItem) {
-        context.delete(item)
-        try? context.save()
-    }
+// Lightweight Identifiable wrapper to drive the quantity sheet
+private struct ShoppingTarget: Identifiable {
+    let id = UUID()
+    let name: String
 }
