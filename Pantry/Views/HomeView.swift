@@ -114,6 +114,10 @@ struct HomeView: View {
                                 onDelete: { delete(item) },
                                 onEdit:   { editingItem = item }
                             )
+                            .transition(.asymmetric(
+                                insertion: .move(edge: .top).combined(with: .opacity),
+                                removal: .opacity
+                            ))
                             .swipeActions(edge: .leading, allowsFullSwipe: true) {
                                 Button { logAndDelete(item, outcome: .consumed) } label: {
                                     Label(S.ateIt, systemImage: "checkmark.circle.fill")
@@ -133,8 +137,9 @@ struct HomeView: View {
                     }
                     .listStyle(.plain)
                     .scrollContentBackground(.hidden)
-                    .animation(.spring(response: 0.38, dampingFraction: 0.82), value: filtered.map(\.id))
-                    .transition(.opacity)
+                    .animation(.spring(response: 0.3, dampingFraction: 0.7), value: activeFilter)
+                    .animation(.spring(response: 0.3, dampingFraction: 0.7), value: searchText)
+                    .animation(.spring(response: 0.3, dampingFraction: 0.7), value: activeSort)
                 }
             }
         }
@@ -215,13 +220,13 @@ struct HomeView: View {
     private var statTiles: some View {
         HStack(spacing: 10) {
             statTile(value: allItems.count, label: S.total,  isSelected: activeFilter == .all,    accent: .pantryAccent) {
-                withAnimation(.spring(response: 0.35, dampingFraction: 0.82)) { activeFilter = .all }
+                withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) { activeFilter = .all }
             }
             statTile(value: urgentCount,    label: S.urgent, isSelected: activeFilter == .urgent, accent: .pantryExpired) {
-                withAnimation(.spring(response: 0.35, dampingFraction: 0.82)) { activeFilter = .urgent }
+                withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) { activeFilter = .urgent }
             }
             statTile(value: freshCount,     label: S.fresh,  isSelected: activeFilter == .fresh,  accent: .pantryFresh) {
-                withAnimation(.spring(response: 0.35, dampingFraction: 0.82)) { activeFilter = .fresh }
+                withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) { activeFilter = .fresh }
             }
         }
     }
@@ -242,7 +247,7 @@ struct HomeView: View {
             .background(
                 RoundedRectangle(cornerRadius: 14)
                     .fill(isSelected ? accent : Color(.systemBackground))
-                    .animation(.spring(response: 0.35, dampingFraction: 0.82), value: isSelected)
+                    .animation(.spring(response: 0.3, dampingFraction: 0.7), value: isSelected)
             )
         }
         .buttonStyle(.plain)
