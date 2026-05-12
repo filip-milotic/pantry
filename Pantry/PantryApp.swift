@@ -34,18 +34,23 @@ struct RootView: View {
     @ViewBuilder
     private var mainApp: some View {
         TabView(selection: $selectedTab) {
-            NavigationStack { HomeView(showAddFlow: $showAddFlow) }
-                .tabItem { Label(S.pantry, systemImage: "refrigerator.fill") }
-                .tag(0)
+            NavigationStack {
+                HomeView(showAddFlow: $showAddFlow)
+            }
+            .tabItem { Label(S.pantry, systemImage: "basket.fill") }
+            .tag(0)
 
-            NavigationStack { RecipesView() }
-                .tabItem { Label(S.recipesTab, systemImage: "fork.knife") }
-                .tag(1)
+            NavigationStack {
+                RecipesView()
+            }
+            .tabItem { Label(S.recipesTab, systemImage: "fork.knife") }
+            .tag(1)
 
             Color.clear
                 .tabItem { Label("", systemImage: "plus") }
                 .tag(2)
         }
+        .tint(Color.pantryAccent)
         .fullScreenCover(isPresented: $showAddFlow) {
             AddFlowCoordinator { showAddFlow = false }
         }
