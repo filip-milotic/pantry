@@ -47,35 +47,8 @@ struct RootView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .safeAreaInset(edge: .bottom, spacing: 0) {
-                Color.clear.frame(height: 88)
+                floatingBar
             }
-
-            // ── Floating bar ─────────────────────────────────────────────
-            GeometryReader { geo in
-                let bottomPad: CGFloat  = 20
-                let edgePad: CGFloat    = 20
-                let fabSize: CGFloat    = 54
-                let gap: CGFloat        = 12
-                // Zone from right edge reserved for FAB
-                let fabZoneWidth: CGFloat = fabSize + edgePad
-                // Zone from left edge available for the pill (minus left padding and gap)
-                let pillZoneWidth: CGFloat = geo.size.width - edgePad - gap - fabZoneWidth
-
-                HStack(spacing: gap) {
-                    // Pill — fills available zone
-                    pillBar
-                        .frame(width: pillZoneWidth)
-                        .padding(.leading, edgePad)
-
-                    // FAB — fixed size circle
-                    fabButton(size: fabSize)
-                        .padding(.trailing, edgePad)
-                }
-                .frame(height: fabSize)
-                .frame(maxWidth: .infinity, alignment: .bottom)
-                .position(x: geo.size.width / 2, y: geo.size.height - bottomPad - fabSize / 2)
-            }
-            .frame(height: 54 + 20 + 20) // fabSize + bottomPad + top breathing room
         }
         .ignoresSafeArea(.keyboard)
         .fullScreenCover(isPresented: $showAddFlow) {
@@ -84,6 +57,19 @@ struct RootView: View {
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { checkReceiptOpenSignal() }
         }
+    }
+
+    // MARK: - Floating bar (Figma spec: padding H:25 top:16 bottom:25, space-between)
+
+    private var floatingBar: some View {
+        HStack(alignment: .center) {
+            pillBar
+            Spacer()
+            fabButton(size: 54)
+        }
+        .padding(.horizontal, 25)
+        .padding(.top, 16)
+        .padding(.bottom, 25)
     }
 
     // MARK: - Pill
