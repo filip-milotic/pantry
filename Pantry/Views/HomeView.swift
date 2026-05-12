@@ -1,61 +1,149 @@
 import SwiftUI
 import SwiftData
 
+enum ItemFilter: String, CaseIterable {
+    case all, urgent, fresh
+    var label: String {
+        switch self {
+        case .all:    return S.total
+        case .urgent: return S.urgent
+        case .fresh:  return S.fresh
+        }
+    }
+}
+
+enum ItemSort: String, CaseIterable {
+    case daysLeft, name, category
+    var label: String {
+        switch self {
+        case .daysLeft:  return S.daysLeft
+        case .name:      return S.nameSort
+        case .category:  return S.category
+        }
+    }
+    var icon: String {
+        switch self {
+        case .daysLeft:  return "clock"
+        case .name:      return "textformat.abc"
+        case .category:  return "tag"
+        }
+    }
+}
+
 struct HomeView: View {
-    @Query(sort: \PantryItem.expiryDate) private var allItems: [PantryItem]
+    @Binding var showAddFlow: Bool
+    @Query private var allItems: [PantryItem]
     @Environment(\.modelContext) private var context
 
-    @State private var searchText      = ""
-    @State private var showAddSheet    = false
+    @State private var searchText    = ""
+    @State private var activeFilter: ItemFilter = .all
+    @State private var activeSort:   ItemSort   = .daysLeft
+    @State private var showSortPicker   = false
+    @State private var showSettings     = false
+    @State private var showStats        = false
     @State private var editingItem: PantryItem? = nil
-    @State private var categoryService = CategoryService()
+    @State private var categoryService  = CategoryService()
 
-    // Add flow state
-    @State private var addItemType: ItemType   = .hasDate
-    @State private var showScanner             = false
-    @State private var showDateScanner         = false
-    @State private var showForm                = false
-    @State private var scannedBarcode          = ""
-    @State private var scannedProduct: OFFProduct? = nil
-    @State private var scannedDate: Date?      = nil
-
-    private var filtered: [PantryItem] {
+    private var searchFiltered: [PantryItem] {
         let base = allItems.filter { !$0.name.isEmpty }
-        if searchText.isEmpty { return base }
+        guard !searchText.isEmpty else { return base }
         return base.filter {
             $0.name.localizedCaseInsensitiveContains(searchText) ||
             $0.brand.localizedCaseInsensitiveContains(searchText)
         }
     }
 
+    private var urgentCount: Int { searchFiltered.filter { $0.daysUntilExpiry <= 3 }.count }
+    private var freshCount:  Int { searchFiltered.filter { $0.daysUntilExpiry  > 3 }.count }
+
+    private var filtered: [PantryItem] {
+        let base: [PantryItem]
+        switch activeFilter {
+        case .all:    base = searchFiltered
+        case .urgent: base = searchFiltered.filter { $0.daysUntilExpiry <= 3 }
+        case .fresh:  base = searchFiltered.filter { $0.daysUntilExpiry  > 3 }
+        }
+        switch activeSort {
+        case .daysLeft:  return base.sorted { $0.expiryDate < $1.expiryDate }
+        case .name:      return base.sorted { $0.name.localizedCompare($1.name) == .orderedAscending }
+        case .category:  return base.sorted { $0.category.localizedCompare($1.category) == .orderedAscending }
+        }
+    }
+
+    private var expiringWithin3Count: Int {
+        allItems.filter { $0.daysUntilExpiry >= 0 && $0.daysUntilExpiry <= 3 }.count
+    }
+
     var body: some View {
-        Group {
-            if filtered.isEmpty {
-                emptyState
-            } else {
-                List {
-                    ForEach(filtered) { item in
-                        ItemCardView(
-                            item: item,
-                            onDelete: { delete(item) },
-                            onEdit: { editingItem = item }
-                        )
-                        .listRowSeparator(.hidden)
-                        .listRowBackground(Color.clear)
-                        .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
-                    }
+        ZStack(alignment: .top) {
+            Color(.systemGroupedBackground).ignoresSafeArea()
+
+            VStack(spacing: 0) {
+                headerBar
+                    .padding(.horizontal, 16)
+                    .padding(.top, 12)
+                    .padding(.bottom, 10)
+
+                searchBar
+                    .padding(.horizontal, 16)
+                    .padding(.bottom, 12)
+
+                statTiles
+                    .padding(.horizontal, 16)
+                    .padding(.bottom, 10)
+
+                if expiringWithin3Count > 0 && searchText.isEmpty && activeFilter == .all {
+                    expiringBanner
+                        .padding(.horizontal, 16)
+                        .padding(.bottom, 10)
+                        .transition(.opacity.combined(with: .move(edge: .top)))
                 }
-                .listStyle(.plain)
+
+                listSectionHeader
+                    .padding(.horizontal, 20)
+                    .padding(.bottom, 4)
+
+                if filtered.isEmpty {
+                    emptyState
+                        .transition(.opacity)
+                } else {
+                    List {
+                        ForEach(filtered) { item in
+                            ItemCardView(
+                                item: item,
+                                onDelete: { delete(item) },
+                                onEdit:   { editingItem = item }
+                            )
+                            .swipeActions(edge: .leading, allowsFullSwipe: true) {
+                                Button { logAndDelete(item, outcome: .consumed) } label: {
+                                    Label(S.ateIt, systemImage: "checkmark.circle.fill")
+                                }
+                                .tint(.pantryFresh)
+                            }
+                            .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                                Button(role: .destructive) { logAndDelete(item, outcome: .discarded) } label: {
+                                    Label(S.hadToToss, systemImage: "trash")
+                                }
+                                .tint(.pantryExpired)
+                            }
+                            .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
+                            .listRowBackground(Color.clear)
+                            .listRowSeparator(.hidden)
+                        }
+                    }
+                    .listStyle(.plain)
+                    .scrollContentBackground(.hidden)
+                    .animation(.spring(response: 0.38, dampingFraction: 0.82), value: filtered.map(\.id))
+                    .transition(.opacity)
+                }
             }
         }
-        .navigationTitle(S.pantry)
-        .searchable(text: $searchText, prompt: S.searchItems)
-        .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                Button { showAddSheet = true } label: {
-                    Image(systemName: "plus")
-                }
-            }
+        // Sheets
+        .sheet(isPresented: $showSettings) {
+            SettingsView()
+        }
+        .sheet(isPresented: $showStats) {
+            NavigationStack { StatisticsView() }
         }
         .sheet(item: $editingItem) { item in
             AddItemView(
@@ -65,63 +153,141 @@ struct HomeView: View {
                 onSave: { _ in }
             )
         }
-        .confirmationDialog(S.addItem, isPresented: $showAddSheet, titleVisibility: .visible) {
-            Button(S.hasExpiryYes) { beginAdd(.hasDate) }
-            Button(S.hasExpiryNo)  { beginAdd(.freshProduce) }
-            Button(S.frozenItem)   { beginAdd(.frozen) }
+        .confirmationDialog(S.sortOptions, isPresented: $showSortPicker, titleVisibility: .visible) {
+            ForEach(ItemSort.allCases, id: \.self) { sort in
+                Button(sort.label) { activeSort = sort }
+            }
             Button(S.cancel, role: .cancel) {}
         }
-        .fullScreenCover(isPresented: $showScanner) {
-            ScannerView(itemType: addItemType, onBarcode: { code in
-                scannedBarcode = code
-                showScanner = false
-                Task {
-                    scannedProduct = await OpenFoodFactsService.lookup(barcode: code)
-                    if addItemType == .hasDate { showDateScanner = true }
-                    else { showForm = true }
+    }
+
+    // MARK: - Header bar
+
+    private var headerBar: some View {
+        HStack(alignment: .center) {
+            HStack(spacing: 8) {
+                Image(systemName: "basket.fill")
+                    .font(.title3)
+                    .foregroundStyle(Color.pantryAccent)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(S.pantry)
+                        .font(.title3).bold()
+                    Text(S.itemCount(allItems.count))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
                 }
-            }, onSkip: {
-                showScanner = false
-                if addItemType == .hasDate { showDateScanner = true }
-                else { showForm = true }
-            })
+            }
+            Spacer()
+            HStack(spacing: 4) {
+                headerButton("arrow.up.arrow.down") { showSortPicker = true }
+                headerButton("chart.bar.fill")      { showStats = true }
+                headerButton("gearshape.fill")      { showSettings = true }
+            }
         }
-        .fullScreenCover(isPresented: $showDateScanner) {
-            DateCompletionView(onDate: { date in
-                scannedDate = date
-                showDateScanner = false
-                showForm = true
-            }, onCancel: {
-                showDateScanner = false
-            })
+    }
+
+    private func headerButton(_ icon: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: icon)
+                .font(.system(size: 16))
+                .foregroundStyle(.secondary)
+                .frame(width: 36, height: 36)
+                .background(Color(.systemBackground), in: RoundedRectangle(cornerRadius: 10))
         }
-        .sheet(isPresented: $showForm) {
-            AddItemView(
-                itemType: addItemType,
-                initialBarcode: scannedBarcode,
-                initialProduct: scannedProduct,
-                initialDate: scannedDate,
-                onSave: { _ in }
+    }
+
+    // MARK: - Search bar
+
+    private var searchBar: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "magnifyingglass")
+                .foregroundStyle(.tertiary)
+            TextField(S.searchItems, text: $searchText)
+                .font(.subheadline)
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 10)
+        .background(Color(.systemBackground), in: RoundedRectangle(cornerRadius: 12))
+    }
+
+    // MARK: - Stat tiles
+
+    private var statTiles: some View {
+        HStack(spacing: 10) {
+            statTile(value: allItems.count, label: S.total,  isSelected: activeFilter == .all,    accent: .pantryAccent) {
+                withAnimation(.spring(response: 0.35, dampingFraction: 0.82)) { activeFilter = .all }
+            }
+            statTile(value: urgentCount,    label: S.urgent, isSelected: activeFilter == .urgent, accent: .pantryExpired) {
+                withAnimation(.spring(response: 0.35, dampingFraction: 0.82)) { activeFilter = .urgent }
+            }
+            statTile(value: freshCount,     label: S.fresh,  isSelected: activeFilter == .fresh,  accent: .pantryFresh) {
+                withAnimation(.spring(response: 0.35, dampingFraction: 0.82)) { activeFilter = .fresh }
+            }
+        }
+    }
+
+    private func statTile(value: Int, label: String, isSelected: Bool, accent: Color, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            VStack(spacing: 2) {
+                Text("\(value)")
+                    .font(.title2).bold()
+                    .foregroundStyle(isSelected ? .white : accent)
+                    .contentTransition(.numericText())
+                Text(label)
+                    .font(.caption)
+                    .foregroundStyle(isSelected ? .white.opacity(0.85) : .secondary)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 12)
+            .background(
+                RoundedRectangle(cornerRadius: 14)
+                    .fill(isSelected ? accent : Color(.systemBackground))
+                    .animation(.spring(response: 0.35, dampingFraction: 0.82), value: isSelected)
             )
         }
+        .buttonStyle(.plain)
     }
 
-    private func beginAdd(_ type: ItemType) {
-        addItemType = type
-        scannedBarcode = ""
-        scannedProduct = nil
-        scannedDate = nil
-        showScanner = true
+    // MARK: - Expiring banner
+
+    private var expiringBanner: some View {
+        HStack(spacing: 10) {
+            Image(systemName: "exclamationmark.circle.fill")
+                .foregroundStyle(Color.pantryExpiring)
+            Text(S.expiringWithin3(expiringWithin3Count))
+                .font(.subheadline)
+                .foregroundStyle(Color.pantryExpiring)
+            Spacer()
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+        .background(Color.pantryExpiringBg, in: RoundedRectangle(cornerRadius: 12))
     }
 
-    private func delete(_ item: PantryItem) {
-        context.delete(item)
-        try? context.save()
+    // MARK: - Section header
+
+    private var listSectionHeader: some View {
+        HStack {
+            Text("\(filtered.count) \(S.pantry.uppercased())")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.secondary)
+            Spacer()
+            Button {
+                showSortPicker = true
+            } label: {
+                Label(activeSort.label, systemImage: activeSort.icon)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(Color.pantryAccent)
+            }
+        }
     }
+
+    // MARK: - Empty state
 
     private var emptyState: some View {
         VStack(spacing: 16) {
-            Image(systemName: "refrigerator")
+            Spacer()
+            Image(systemName: "basket")
                 .font(.system(size: 48))
                 .foregroundStyle(.tertiary)
             Text(S.emptyPantryTitle).font(.headline)
@@ -129,9 +295,34 @@ struct HomeView: View {
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
-            Button(S.addFirstItem) { showAddSheet = true }
+            Button(S.addFirstItem) { showAddFlow = true }
                 .buttonStyle(.borderedProminent)
+                .tint(.pantryAccent)
+            Spacer()
         }
         .padding()
+        .frame(maxWidth: .infinity)
+    }
+
+    // MARK: - Helpers
+
+    private func logAndDelete(_ item: PantryItem, outcome: LogOutcome) {
+        let duration = Calendar.current.dateComponents([.day], from: item.purchaseDate ?? item.expiryDate, to: Date()).day ?? 0
+        let log = ConsumptionLog(
+            productName: item.name,
+            category: item.category,
+            addedDate: item.purchaseDate ?? Date(),
+            loggedDate: Date(),
+            actualDuration: max(0, duration),
+            outcome: outcome
+        )
+        context.insert(log)
+        context.delete(item)
+        try? context.save()
+    }
+
+    private func delete(_ item: PantryItem) {
+        context.delete(item)
+        try? context.save()
     }
 }
