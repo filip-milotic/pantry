@@ -38,7 +38,6 @@ struct HomeView: View {
     @State private var searchText    = ""
     @State private var activeFilter: ItemFilter = .all
     @State private var activeSort:   ItemSort   = .daysLeft
-    @State private var showSortPicker   = false
     @State private var showSettings     = false
     @State private var showStats        = false
     @State private var editingItem: PantryItem? = nil
@@ -158,12 +157,6 @@ struct HomeView: View {
                 onSave: { _ in }
             )
         }
-        .confirmationDialog(S.sortOptions, isPresented: $showSortPicker, titleVisibility: .visible) {
-            ForEach(ItemSort.allCases, id: \.self) { sort in
-                Button(sort.label) { activeSort = sort }
-            }
-            Button(S.cancel, role: .cancel) {}
-        }
     }
 
     // MARK: - Header bar
@@ -174,19 +167,30 @@ struct HomeView: View {
                 Image(systemName: "basket.fill")
                     .font(.title3)
                     .foregroundStyle(Color.pantryAccent)
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(S.pantry)
-                        .font(.title3).bold()
-                    Text(S.itemCount(allItems.count))
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
+                Text("Pantry")
+                    .font(.title3).bold()
             }
             Spacer()
             HStack(spacing: 4) {
-                headerButton("arrow.up.arrow.down") { showSortPicker = true }
-                headerButton("chart.bar.fill")      { showStats = true }
-                headerButton("gearshape.fill")      { showSettings = true }
+                Menu {
+                    ForEach(ItemSort.allCases, id: \.self) { sort in
+                        Button {
+                            withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+                                activeSort = sort
+                            }
+                        } label: {
+                            Label(sort.label, systemImage: activeSort == sort ? "checkmark" : sort.icon)
+                        }
+                    }
+                } label: {
+                    Image(systemName: "arrow.up.arrow.down")
+                        .font(.system(size: 16, weight: .medium))
+                        .foregroundStyle(Color.primary)
+                        .frame(width: 36, height: 36)
+                        .background(Color(.systemBackground), in: RoundedRectangle(cornerRadius: 10))
+                }
+                headerButton("chart.bar.fill") { showStats = true }
+                headerButton("gearshape.fill") { showSettings = true }
             }
         }
     }
@@ -194,8 +198,8 @@ struct HomeView: View {
     private func headerButton(_ icon: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: icon)
-                .font(.system(size: 16))
-                .foregroundStyle(.secondary)
+                .font(.system(size: 16, weight: .medium))
+                .foregroundStyle(Color.primary)
                 .frame(width: 36, height: 36)
                 .background(Color(.systemBackground), in: RoundedRectangle(cornerRadius: 10))
         }
@@ -273,12 +277,20 @@ struct HomeView: View {
 
     private var listSectionHeader: some View {
         HStack {
-            Text("\(filtered.count) \(S.pantry.uppercased())")
+            Text("\(filtered.count) FÖREMÅL")
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.secondary)
             Spacer()
-            Button {
-                showSortPicker = true
+            Menu {
+                ForEach(ItemSort.allCases, id: \.self) { sort in
+                    Button {
+                        withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+                            activeSort = sort
+                        }
+                    } label: {
+                        Label(sort.label, systemImage: activeSort == sort ? "checkmark" : sort.icon)
+                    }
+                }
             } label: {
                 Label(activeSort.label, systemImage: activeSort.icon)
                     .font(.caption.weight(.semibold))
