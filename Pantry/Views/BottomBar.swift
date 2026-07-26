@@ -185,7 +185,16 @@ struct BottomBar: View {
     @State private var isMenuOpen = false
 
     private let diameter: CGFloat = 64
-    private let outerPadding: CGFloat = 20
+
+    // Concentric corner insets: for a shape of radius r sitting in a screen
+    // corner of radius R, the gap reads even when the inset is R - r. The screen
+    // corner is ~55pt, so the flatter capsule (r=28) needs more room than the
+    // rounder FAB (r=32). Equal insets are what made the capsule look pinched.
+    private let capsuleInset: CGFloat = 27
+    private let fabInset: CGFloat = 23
+
+    /// On top of the safe area, which already clears the home indicator.
+    private let bottomInset: CGFloat = 8
 
     var body: some View {
         ZStack(alignment: .bottom) {
@@ -201,21 +210,26 @@ struct BottomBar: View {
                     .accessibilityLabel(S.navMenuCollapse)
             }
 
-            GeometryReader { geo in
-                HStack(alignment: .bottom) {
-                    NavMenuButton(
-                        selectedTab: $selectedTab,
-                        isOpen: $isMenuOpen,
-                        onAction: onAction
-                    )
-                    Spacer(minLength: 0)
-                    addButton
-                }
-                .padding(.horizontal, outerPadding)
-                .padding(.bottom, geo.safeAreaInsets.bottom + outerPadding)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+            // Deliberately does NOT ignore the safe area. The previous version
+            // read geo.safeAreaInsets inside an .ignoresSafeArea() GeometryReader,
+            // where those insets evaluate to zero — so the bar sat 20pt off the
+            // physical bottom, on top of the home indicator, instead of clearing
+            // it. Staying inside the safe area gets that for free.
+            HStack(alignment: .bottom) {
+                NavMenuButton(
+                    selectedTab: $selectedTab,
+                    isOpen: $isMenuOpen,
+                    onAction: onAction
+                )
+                .padding(.leading, capsuleInset)
+
+                Spacer(minLength: 0)
+
+                addButton
+                    .padding(.trailing, fabInset)
             }
-            .ignoresSafeArea()
+            .padding(.bottom, bottomInset)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
         }
     }
 
