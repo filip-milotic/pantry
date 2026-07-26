@@ -43,7 +43,16 @@ struct RootView: View {
     @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = false
     @State private var selectedTab: PantryTab = .pantry
     @State private var showAddFlow = false
+    @State private var showSettings = false
+    @State private var showCleanup = false
     @Environment(\.scenePhase) private var scenePhase
+
+    @Query(filter: #Predicate<PantryItem> { $0.needsDateTriage == false })
+    private var allItems: [PantryItem]
+
+    private var cleanupItems: [PantryItem] {
+        allItems.filter { !$0.isFrozen }
+    }
 
     var body: some View {
         if !hasCompletedOnboarding {
@@ -72,11 +81,26 @@ struct RootView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
 
             // ── Floating tab bar ─────────────────────────────────────────
-            CustomTabBar(selectedTab: $selectedTab, onAddTap: { showAddFlow = true })
+            BottomBar(
+                selectedTab: $selectedTab,
+                onAddTap: { showAddFlow = true },
+                onAction: { action in
+                    switch action {
+                    case .cleanup:  showCleanup = true
+                    case .settings: showSettings = true
+                    }
+                }
+            )
         }
         .ignoresSafeArea(.keyboard)
         .fullScreenCover(isPresented: $showAddFlow) {
             AddFlowCoordinator()
+        }
+        .sheet(isPresented: $showSettings) {
+            SettingsView()
+        }
+        .fullScreenCover(isPresented: $showCleanup) {
+            CleanupView(items: cleanupItems)
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { checkReceiptOpenSignal() }
