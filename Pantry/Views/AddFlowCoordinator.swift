@@ -4,9 +4,9 @@ import SwiftUI
 
 private enum AddStep: Hashable {
     case barcode(ItemType)
-    case dateScanner
-    case itemForm
-    case receipt
+    /// Carries its own type so the destination never depends on separately
+    /// updated state that may not have propagated yet.
+    case itemForm(ItemType)
 }
 
 // MARK: - Coordinator
@@ -26,13 +26,12 @@ struct AddFlowCoordinator: View {
     var body: some View {
         NavigationStack(path: $path) {
             ScanFlowView(
-                onSelect: startBarcodeFlow(_:),
-                onReceipt: { path.append(.receipt) },
+                onSelect: start(_:),
                 onCancel: { dismiss() }
             )
-            .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: AddStep.self, destination: destination(for:))
         }
+        .tint(Color.pantryAccent)
     }
 
     // MARK: - Destinations
@@ -43,64 +42,56 @@ struct AddFlowCoordinator: View {
         case .barcode(let type):
             ScannerView(
                 itemType: type,
-                onBarcode: { code in scanBarcode(code, type: type) },
-                onSkip:    { skipBarcode(type: type) }
+                onFinish: { code, date in finishScan(code, date) },
+                onManualEntry: { finishScan(nil, nil) }
             )
             .toolbar(.hidden, for: .navigationBar)
 
-        case .dateScanner:
-            DateCompletionView(
-                onDate:   { date in scannedDate = date; path.append(.itemForm) },
-                onCancel: { path.removeLast() }
-            )
-            .toolbar(.hidden, for: .navigationBar)
-
-        case .itemForm:
+        case .itemForm(let type):
             AddItemView(
-                itemType:        itemType,
+                itemType:        type,
                 initialBarcode:  scannedBarcode,
                 initialProduct:  scannedProduct,
                 initialDate:     scannedDate,
+                embedInNavigationStack: false,
                 onSave:          { _ in dismiss() }
             )
 
-        case .receipt:
-            ReceiptScannerView(
-                onImage:  { _ in dismiss() },
-                onCancel: { path.removeLast() }
-            )
-            .toolbar(.hidden, for: .navigationBar)
         }
     }
 
     // MARK: - Transitions
 
-    private func startBarcodeFlow(_ type: ItemType) {
-        itemType = type
+    private func start(_ type: ItemType) {
+        itemType       = type
         scannedBarcode = ""
         scannedProduct = nil
-        scannedDate = nil
-        path.append(.barcode(type))
-    }
+        scannedDate    = nil
 
-    private func scanBarcode(_ code: String, type: ItemType) {
-        scannedBarcode = code
-        Task {
-            scannedProduct = await OpenFoodFactsService.lookup(barcode: code)
-            advanceAfterBarcode(type: type)
+        switch type {
+        // Fresh produce has no barcode to scan — straight to manual entry.
+        case .freshProduce:
+            path.append(.itemForm(type))
+        // Both of these start at the camera.
+        case .hasDate, .frozen:
+            path.append(.barcode(type))
         }
     }
 
-    private func skipBarcode(type: ItemType) {
-        scannedBarcode = ""
-        scannedProduct = nil
-        advanceAfterBarcode(type: type)
-    }
+    /// Single exit from the scanner. Either value may be absent — the form's own
+    /// fields cover whatever wasn't captured.
+    private func finishScan(_ code: String?, _ date: Date?) {
+        scannedBarcode = code ?? ""
+        scannedDate    = date
 
-    private func advanceAfterBarcode(type: ItemType) {
-        switch type {
-        case .hasDate:                  path.append(.dateScanner)
-        case .freshProduce, .frozen:    path.append(.itemForm)
+        guard let code, !code.isEmpty else {
+            path.append(.itemForm(itemType))
+            return
+        }
+
+        Task {
+            scannedProduct = await OpenFoodFactsService.lookup(barcode: code)
+            path.append(.itemForm(itemType))
         }
     }
 }

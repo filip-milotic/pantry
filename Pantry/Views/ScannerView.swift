@@ -1,260 +1,352 @@
 import SwiftUI
 import AVFoundation
 
+// MARK: - Scan mode
+
+enum ScanMode: Hashable {
+    case barcode, expiryDate
+}
+
 // MARK: - Camera coordinator
 
-final class BarcodeScannerCoordinator: NSObject, AVCaptureMetadataOutputObjectsDelegate {
+/// Drives both outputs off one session: barcode metadata, and video frames for
+/// printed-date OCR. Only the output matching `mode` is acted on.
+final class ScannerCoordinator: NSObject,
+                                AVCaptureMetadataOutputObjectsDelegate,
+                                AVCaptureVideoDataOutputSampleBufferDelegate {
     var onBarcode: (String) -> Void
-    init(onBarcode: @escaping (String) -> Void) { self.onBarcode = onBarcode }
+    var onDate: (Date) -> Void
+    var mode: ScanMode = .barcode
+
+    var session: AVCaptureSession?
+    let ocrQueue = DispatchQueue(label: "pantry.scanner.ocr")
+
+    private var lastOCR = Date.distantPast
+
+    init(onBarcode: @escaping (String) -> Void, onDate: @escaping (Date) -> Void) {
+        self.onBarcode = onBarcode
+        self.onDate = onDate
+    }
+
+    // MARK: Barcodes
 
     func metadataOutput(_ output: AVCaptureMetadataOutput,
                         didOutput objects: [AVMetadataObject],
                         from connection: AVCaptureConnection) {
-        guard let obj = objects.compactMap({ $0 as? AVMetadataMachineReadableCodeObject })
-                               .first,
+        guard mode == .barcode,
+              let obj = objects.compactMap({ $0 as? AVMetadataMachineReadableCodeObject }).first,
               let value = obj.stringValue else { return }
         DispatchQueue.main.async { self.onBarcode(value) }
+    }
+
+    // MARK: Printed dates
+
+    /// Runs on `ocrQueue`, so Vision is called synchronously while the pixel
+    /// buffer is still valid. Throttled — accurate text recognition is costly.
+    func captureOutput(_ output: AVCaptureOutput,
+                       didOutput sampleBuffer: CMSampleBuffer,
+                       from connection: AVCaptureConnection) {
+        guard mode == .expiryDate,
+              Date().timeIntervalSince(lastOCR) > 0.35,
+              let buffer = CMSampleBufferGetImageBuffer(sampleBuffer) else { return }
+        lastOCR = Date()
+
+        guard let date = ExpiryDateParser.parse(from: buffer) else { return }
+        DispatchQueue.main.async { self.onDate(date) }
+    }
+}
+
+// MARK: - Preview layer host
+
+final class ScannerPreviewView: UIView {
+    let previewLayer = AVCaptureVideoPreviewLayer()
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        previewLayer.videoGravity = .resizeAspectFill
+        layer.addSublayer(previewLayer)
+    }
+
+    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        previewLayer.frame = bounds
     }
 }
 
 // MARK: - UIViewRepresentable camera
 
-struct BarcodeCameraView: UIViewRepresentable {
+struct ScannerCameraView: UIViewRepresentable {
     var onBarcode: (String) -> Void
+    var onDate: (Date) -> Void
+    var mode: ScanMode
     @Binding var torchOn: Bool
 
-    func makeCoordinator() -> BarcodeScannerCoordinator { .init(onBarcode: onBarcode) }
+    func makeCoordinator() -> ScannerCoordinator {
+        .init(onBarcode: onBarcode, onDate: onDate)
+    }
 
-    func makeUIView(context: Context) -> UIView {
-        let view = UIView()
+    func makeUIView(context: Context) -> ScannerPreviewView {
+        let view = ScannerPreviewView()
         let session = AVCaptureSession()
+        session.sessionPreset = .high
+
         guard let device = AVCaptureDevice.default(for: .video),
-              let input = try? AVCaptureDeviceInput(device: device) else { return view }
+              let input = try? AVCaptureDeviceInput(device: device),
+              session.canAddInput(input) else { return view }
         session.addInput(input)
-        let output = AVCaptureMetadataOutput()
-        session.addOutput(output)
-        output.setMetadataObjectsDelegate(context.coordinator, queue: .main)
-        output.metadataObjectTypes = [.ean13, .ean8, .upce, .qr]
-        let preview = AVCaptureVideoPreviewLayer(session: session)
-        preview.videoGravity = .resizeAspectFill
-        view.layer.addSublayer(preview)
+
+        let meta = AVCaptureMetadataOutput()
+        if session.canAddOutput(meta) {
+            session.addOutput(meta)
+            meta.setMetadataObjectsDelegate(context.coordinator, queue: .main)
+            meta.metadataObjectTypes = [.ean13, .ean8, .upce, .qr]
+        }
+
+        let video = AVCaptureVideoDataOutput()
+        video.alwaysDiscardsLateVideoFrames = true
+        if session.canAddOutput(video) {
+            session.addOutput(video)
+            video.setSampleBufferDelegate(context.coordinator, queue: context.coordinator.ocrQueue)
+        }
+
+        view.previewLayer.session = session
         context.coordinator.session = session
         DispatchQueue.global(qos: .userInitiated).async { session.startRunning() }
         return view
     }
 
-    func updateUIView(_ uiView: UIView, context: Context) {
-        if let layer = uiView.layer.sublayers?.first as? AVCaptureVideoPreviewLayer {
-            layer.frame = uiView.bounds
-        }
-        if let device = context.coordinator.session?.inputs
-            .compactMap({ ($0 as? AVCaptureDeviceInput)?.device })
-            .first, device.hasTorch {
-            try? device.lockForConfiguration()
-            device.torchMode = torchOn ? .on : .off
-            device.unlockForConfiguration()
-        }
+    func updateUIView(_ uiView: ScannerPreviewView, context: Context) {
+        context.coordinator.mode      = mode
+        context.coordinator.onBarcode = onBarcode
+        context.coordinator.onDate    = onDate
+        setTorch(on: torchOn, context: context)
     }
-}
 
-extension BarcodeScannerCoordinator {
-    var session: AVCaptureSession? {
-        get { objc_getAssociatedObject(self, &sessionKey) as? AVCaptureSession }
-        set { objc_setAssociatedObject(self, &sessionKey, newValue, .OBJC_ASSOCIATION_RETAIN) }
+    static func dismantleUIView(_ uiView: ScannerPreviewView, coordinator: ScannerCoordinator) {
+        coordinator.session?.stopRunning()
+    }
+
+    private func setTorch(on: Bool, context: Context) {
+        guard let device = context.coordinator.session?.inputs
+            .compactMap({ ($0 as? AVCaptureDeviceInput)?.device })
+            .first, device.hasTorch else { return }
+        try? device.lockForConfiguration()
+        device.torchMode = on ? .on : .off
+        device.unlockForConfiguration()
     }
 }
-private var sessionKey: UInt8 = 0
 
 // MARK: - ScannerView
 
 struct ScannerView: View {
     let itemType: ItemType
-    var onBarcode: (String) -> Void
-    var onSkip: (() -> Void)?
+    /// Delivers whatever was captured — barcode and/or printed expiry date.
+    var onFinish: (String?, Date?) -> Void
+    var onManualEntry: (() -> Void)? = nil
 
-    @State private var torchOn  = false
-    @State private var scanning = true
     @Environment(\.dismiss) private var dismiss
+
+    @State private var mode: ScanMode = .barcode
+    @State private var torchOn = false
+    @State private var capturedBarcode: String? = nil
+    @State private var finished = false
+
+    /// Only the has-a-date flow scans a printed date; frozen items are barcode-only.
+    private var scansDate: Bool { itemType == .hasDate }
 
     var body: some View {
         ZStack {
             Color.black.ignoresSafeArea()
 
-            BarcodeCameraView(onBarcode: { code in
-                guard scanning else { return }
-                scanning = false
-                onBarcode(code)
-            }, torchOn: $torchOn)
-            .ignoresSafeArea()
-
-            // Dim vignette to help guide focus
-            RadialGradient(
-                colors: [.clear, .black.opacity(0.55)],
-                center: .center,
-                startRadius: 120,
-                endRadius: 340
+            ScannerCameraView(
+                onBarcode: handleBarcode,
+                onDate: handleDate,
+                mode: mode,
+                torchOn: $torchOn
             )
             .ignoresSafeArea()
-            .allowsHitTesting(false)
+
+            Color.black.opacity(0.25)
+                .ignoresSafeArea()
+                .allowsHitTesting(false)
 
             VStack(spacing: 0) {
-                // ── Top controls ───────────────────────────
-                HStack {
-                    glassButton {
-                        Image(systemName: "chevron.left")
-                            .font(.system(size: 17, weight: .semibold))
-                    } action: { dismiss() }
-
-                    Spacer()
-
-                    glassButton {
-                        Image(systemName: torchOn ? "flashlight.on.fill" : "flashlight.off.fill")
-                            .font(.system(size: 17, weight: .medium))
-                            .contentTransition(.symbolEffect(.replace))
-                    } action: { torchOn.toggle() }
-                }
-                .padding(.horizontal, 20)
-                .padding(.top, 60)
-
+                topBar
                 Spacer()
-
-                // ── Scan guide ─────────────────────────────
-                VStack(spacing: 12) {
-                    Text(S.scannerSubtitleBarcode)
-                        .font(.subheadline)
-                        .foregroundStyle(.white.opacity(0.75))
-
-                    ScanGuideFrame()
-                        .frame(width: 260, height: 140)
-                }
-
+                scanFrame
                 Spacer()
+                bottomBar
+            }
+        }
+        .statusBarHidden(false)
+    }
 
-                // ── Skip link ──────────────────────────────
-                if let skip = onSkip {
-                    Button(action: skip) {
+    // MARK: - Top bar
+
+    private var topBar: some View {
+        HStack(spacing: 12) {
+            circleButton(
+                systemName: "xmark",
+                size: 44,
+                accessibility: S.cancel
+            ) { dismiss() }
+
+            Spacer(minLength: 8)
+
+            if scansDate { modePicker }
+        }
+        .padding(.horizontal, 20)
+        .padding(.top, 12)
+    }
+
+    private var modePicker: some View {
+        HStack(spacing: 8) {
+            modePill(.barcode,    title: S.scannerStepBarcode)
+            modePill(.expiryDate, title: S.scannerStepExpiry)
+        }
+    }
+
+    private func modePill(_ target: ScanMode, title: String) -> some View {
+        let active = mode == target
+        return Button {
+            guard !active else { return }
+            UISelectionFeedbackGenerator().selectionChanged()
+            withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) { mode = target }
+        } label: {
+            HStack(spacing: 8) {
+                Circle()
+                    .fill(active ? Color.white : Color.white.opacity(0.35))
+                    .frame(width: 12, height: 12)
+                Text(title)
+                    .font(.system(size: 16, weight: active ? .semibold : .regular))
+                    .foregroundStyle(active ? .white : .white.opacity(0.7))
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 11)
+            .background(
+                Capsule().fill(.ultraThinMaterial)
+                    .opacity(active ? 1 : 0.55)
+            )
+            .overlay(
+                Capsule().strokeBorder(.white.opacity(active ? 0.25 : 0.1), lineWidth: 0.5)
+            )
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(active ? [.isSelected] : [])
+    }
+
+    // MARK: - Scan frame
+
+    private var scanFrame: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: 22, style: .continuous)
+                .strokeBorder(.white, lineWidth: 3)
+
+            // Centre sight line
+            Rectangle()
+                .fill(.white.opacity(0.55))
+                .frame(height: 1)
+
+            VStack {
+                Spacer()
+                Text(mode == .barcode ? S.scannerTitleBarcode : S.scannerTitleExpiry)
+                    .font(.system(size: 13, weight: .semibold))
+                    .tracking(3)
+                    .foregroundStyle(.white.opacity(0.85))
+                    .padding(.bottom, 12)
+            }
+        }
+        .frame(width: 285, height: 145)
+        .animation(.easeInOut(duration: 0.2), value: mode)
+    }
+
+    // MARK: - Bottom bar
+
+    private var bottomBar: some View {
+        VStack(spacing: 22) {
+            Text(mode == .barcode ? S.scannerSubtitleBarcode : S.scannerSubtitleExpiry)
+                .font(.system(size: 17))
+                .multilineTextAlignment(.center)
+                .foregroundStyle(.white)
+                .padding(.horizontal, 22)
+                .padding(.vertical, 13)
+                .background(Capsule().fill(.ultraThinMaterial))
+                .padding(.horizontal, 24)
+
+            HStack {
+                if let manual = onManualEntry {
+                    Button(action: manual) {
                         Text(S.scannerManualEntry)
                             .font(.subheadline.weight(.medium))
                             .foregroundStyle(.white)
-                            .padding(.horizontal, 24)
-                            .padding(.vertical, 12)
-                            .background(.ultraThinMaterial, in: Capsule())
-                            .overlay(Capsule().strokeBorder(.white.opacity(0.15), lineWidth: 0.5))
+                            .padding(.horizontal, 18)
+                            .padding(.vertical, 11)
+                            .background(Capsule().fill(.ultraThinMaterial))
                     }
-                    .padding(.bottom, 48)
+                    .buttonStyle(.plain)
                 }
+
+                Spacer()
+
+                circleButton(
+                    systemName: torchOn ? "bolt.fill" : "bolt.slash.fill",
+                    size: 56,
+                    accessibility: torchOn ? S.scannerTorchOff : S.scannerTorchOn
+                ) { torchOn.toggle() }
             }
+            .padding(.horizontal, 24)
         }
+        .padding(.bottom, 28)
     }
 
-    @ViewBuilder
-    private func glassButton<Label: View>(
-        @ViewBuilder label: () -> Label,
+    // MARK: - Shared control
+
+    private func circleButton(
+        systemName: String,
+        size: CGFloat,
+        accessibility: String,
         action: @escaping () -> Void
     ) -> some View {
         Button(action: action) {
-            label()
-                .frame(width: 42, height: 42)
+            Image(systemName: systemName)
+                .font(.system(size: size * 0.38, weight: .medium))
                 .foregroundStyle(.white)
-                .background(.ultraThinMaterial, in: Circle())
+                .contentTransition(.symbolEffect(.replace))
+                .frame(width: size, height: size)
+                .background(Circle().fill(.ultraThinMaterial))
                 .overlay(Circle().strokeBorder(.white.opacity(0.15), lineWidth: 0.5))
         }
+        .buttonStyle(.plain)
+        .accessibilityLabel(accessibility)
     }
-}
 
-// MARK: - Scan guide frame with animated corner brackets
+    // MARK: - Capture handling
 
-private struct ScanGuideFrame: View {
-    @State private var pulse = false
+    private func handleBarcode(_ code: String) {
+        guard !finished, capturedBarcode == nil else { return }
+        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        capturedBarcode = code
 
-    var body: some View {
-        ZStack {
-            // Dim mask outside the frame (optional subtle darkening)
-            RoundedRectangle(cornerRadius: 14)
-                .strokeBorder(
-                    .white.opacity(pulse ? 0.55 : 0.25),
-                    lineWidth: 1
-                )
-                .animation(.easeInOut(duration: 1.4).repeatForever(autoreverses: true), value: pulse)
-
-            // Corner brackets
-            GeometryReader { geo in
-                let w = geo.size.width
-                let h = geo.size.height
-                let len: CGFloat = 22
-                let thick: CGFloat = 3
-                let r: CGFloat = 6
-
-                ForEach([
-                    CGPoint(x: 0, y: 0),
-                    CGPoint(x: w, y: 0),
-                    CGPoint(x: 0, y: h),
-                    CGPoint(x: w, y: h)
-                ], id: \.x) { corner in
-                    CornerBracket(len: len, thickness: thick, radius: r, corner: corner, size: geo.size)
-                        .foregroundStyle(.white)
-                }
-            }
-
-            // Animated scan line
-            ScanLine()
+        // Has-a-date items continue straight into the printed-date scan.
+        if scansDate {
+            withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) { mode = .expiryDate }
+        } else {
+            finish(date: nil)
         }
-        .onAppear { pulse = true }
     }
-}
 
-private struct CornerBracket: Shape {
-    let len: CGFloat
-    let thickness: CGFloat
-    let radius: CGFloat
-    let corner: CGPoint
-    let size: CGSize
-
-    func path(in rect: CGRect) -> Path {
-        var p = Path()
-        let isRight = corner.x > 0
-        let isBottom = corner.y > 0
-        let hSign: CGFloat = isRight ? -1 : 1
-        let vSign: CGFloat = isBottom ? -1 : 1
-
-        let x = corner.x
-        let y = corner.y
-
-        p.move(to: CGPoint(x: x + hSign * len, y: y))
-        p.addLine(to: CGPoint(x: x + hSign * radius, y: y))
-        p.addQuadCurve(
-            to: CGPoint(x: x, y: y + vSign * radius),
-            control: CGPoint(x: x, y: y)
-        )
-        p.addLine(to: CGPoint(x: x, y: y + vSign * len))
-
-        return p.strokedPath(.init(lineWidth: thickness, lineCap: .round))
+    private func handleDate(_ date: Date) {
+        guard !finished, mode == .expiryDate else { return }
+        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        finish(date: date)
     }
-}
 
-private struct ScanLine: View {
-    @State private var offset: CGFloat = 0
-    var body: some View {
-        GeometryReader { geo in
-            Rectangle()
-                .fill(
-                    LinearGradient(
-                        colors: [.clear, .green.opacity(0.8), .clear],
-                        startPoint: .leading,
-                        endPoint: .trailing
-                    )
-                )
-                .frame(height: 2)
-                .offset(y: offset)
-                .onAppear {
-                    withAnimation(
-                        .easeInOut(duration: 1.8).repeatForever(autoreverses: true)
-                    ) {
-                        offset = geo.size.height - 2
-                    }
-                }
-        }
-        .clipShape(RoundedRectangle(cornerRadius: 14))
+    private func finish(date: Date?) {
+        guard !finished else { return }
+        finished = true
+        onFinish(capturedBarcode, date)
     }
 }
 

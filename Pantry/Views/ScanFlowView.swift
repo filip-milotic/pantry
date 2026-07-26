@@ -2,7 +2,6 @@ import SwiftUI
 
 struct ScanFlowView: View {
     let onSelect: (ItemType) -> Void
-    let onReceipt: () -> Void
     let onCancel: () -> Void
 
     @State private var pressedRow: Int? = nil
@@ -12,22 +11,6 @@ struct ScanFlowView: View {
             Color(.systemGroupedBackground).ignoresSafeArea()
 
             VStack(spacing: 0) {
-                // Nav bar
-                HStack {
-                    Button(action: onCancel) {
-                        Text(S.cancel)
-                            .foregroundStyle(.tint)
-                    }
-                    Spacer()
-                    Text(S.addItem)
-                        .font(.headline)
-                    Spacer()
-                    Color.clear.frame(width: 60)
-                }
-                .padding(.horizontal, 20)
-                .padding(.top, 16)
-                .padding(.bottom, 4)
-
                 Spacer()
 
                 VStack(spacing: 0) {
@@ -61,20 +44,20 @@ struct ScanFlowView: View {
                             title: S.frozenItem,
                             subtitle: S.frozenItemSub
                         ) { onSelect(.frozen) }
-
-                        row(index: 3,
-                            icon: "doc.viewfinder",
-                            iconColor: .pantryExpiring,
-                            iconBg: .pantryExpiringBg,
-                            title: S.scanReceipt,
-                            subtitle: S.scanReceiptSub
-                        ) { onReceipt() }
                     }
                     .padding(.horizontal, 20)
                 }
 
                 Spacer()
                 Spacer()
+            }
+        }
+        // System toolbar — iOS 26 renders these as the glass pills in the design.
+        .navigationTitle(S.addItem)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .cancellationAction) {
+                Button(S.cancel, action: onCancel)
             }
         }
     }
