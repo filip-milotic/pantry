@@ -80,6 +80,12 @@ struct RootView: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+            // Reserve room for the floating bar so every tab root can scroll its
+            // last row clear of it. Applied once here rather than per-view, which
+            // is how three of the four tabs ended up without it.
+            .safeAreaInset(edge: .bottom) {
+                Color.clear.frame(height: BottomBar.contentClearance)
+            }
 
             // ── Floating tab bar ─────────────────────────────────────────
             BottomBar(

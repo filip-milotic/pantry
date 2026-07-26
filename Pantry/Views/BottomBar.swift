@@ -184,6 +184,15 @@ struct BottomBar: View {
 
     @State private var isMenuOpen = false
 
+    /// Vertical room a tab root must reserve so its last row isn't hidden behind
+    /// the bar. Lives here because this is the only type that knows the bar's
+    /// geometry; callers shouldn't be restating it.
+    ///
+    /// Deliberately a fixed reservation rather than `safeAreaBar`: this bar grows
+    /// when the menu opens, and `safeAreaBar` would inset by the expanded height,
+    /// reflowing all the content on every tap.
+    static let contentClearance: CGFloat = 72
+
     private let diameter: CGFloat = 64
 
     // Concentric corner insets: for a shape of radius r sitting in a screen

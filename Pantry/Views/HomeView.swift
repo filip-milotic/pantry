@@ -361,7 +361,6 @@ struct HomeView: View {
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
         .background(Color.pantryBgGroup)
-        .contentMargins(.bottom, 100, for: .scrollContent)
         .animation(.spring(response: 0.3, dampingFraction: 0.7), value: activeFilter)
         .animation(.spring(response: 0.3, dampingFraction: 0.7), value: searchText)
         .animation(.spring(response: 0.3, dampingFraction: 0.7), value: sortOption)
