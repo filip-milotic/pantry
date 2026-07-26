@@ -1,94 +1,106 @@
 import SwiftUI
 
-// MARK: - Flow state
+// MARK: - Navigation steps
 
-private enum AddStep {
-    case picker
-    case scanner(ItemType)
-    case dateScanner(ItemType, String, OFFProduct?)   // type, barcode, product
-    case form(ItemType, String, OFFProduct?, Date?)   // type, barcode, product, date
-    case receiptScanner
+private enum AddStep: Hashable {
+    case barcode(ItemType)
+    case dateScanner
+    case itemForm
+    case receipt
 }
 
 // MARK: - Coordinator
 
-/// Owns the entire add-item flow in one fullScreenCover, avoiding
-/// inter-sheet timing issues from chaining multiple presentations.
+/// Single fullScreenCover entry point for the entire add-item flow.
+/// Owns a NavigationStack so each step slides in/out naturally.
+/// All inter-step data lives here — no global state, no chained sheets.
 struct AddFlowCoordinator: View {
-    var onDismiss: () -> Void
+    @Environment(\.dismiss) private var dismiss
+    @State private var path: [AddStep] = []
 
-    @State private var step: AddStep = .picker
+    @State private var itemType: ItemType = .hasDate
+    @State private var scannedBarcode = ""
+    @State private var scannedProduct: OFFProduct? = nil
+    @State private var scannedDate: Date? = nil
 
     var body: some View {
-        ZStack {
-            switch step {
-            case .picker:
-                ScanFlowView(
-                    onSelect: { type in step = .scanner(type) },
-                    onReceipt: { step = .receiptScanner },
-                    onCancel:  { onDismiss() }
-                )
-
-            case .scanner(let type):
-                ScannerView(
-                    itemType: type,
-                    onBarcode: { code in
-                        Task {
-                            let product = await OpenFoodFactsService.lookup(barcode: code)
-                            if type == .hasDate {
-                                step = .dateScanner(type, code, product)
-                            } else {
-                                step = .form(type, code, product, nil)
-                            }
-                        }
-                    },
-                    onSkip: {
-                        if type == .hasDate {
-                            step = .dateScanner(type, "", nil)
-                        } else {
-                            step = .form(type, "", nil, nil)
-                        }
-                    }
-                )
-                .transition(.opacity)
-
-            case .dateScanner(let type, let barcode, let product):
-                DateCompletionView(
-                    onDate: { date in
-                        step = .form(type, barcode, product, date)
-                    },
-                    onCancel: { step = .scanner(type) }
-                )
-                .transition(.opacity)
-
-            case .form(let type, let barcode, let product, let date):
-                AddItemView(
-                    itemType: type,
-                    initialBarcode: barcode,
-                    initialProduct: product,
-                    initialDate: date,
-                    onSave: { _ in onDismiss() }
-                )
-                .transition(.move(edge: .bottom))
-
-            case .receiptScanner:
-                ReceiptScannerView(
-                    onImage: { _ in onDismiss() },
-                    onCancel: { step = .picker }
-                )
-                .transition(.opacity)
-            }
+        NavigationStack(path: $path) {
+            ScanFlowView(
+                onSelect: startBarcodeFlow(_:),
+                onReceipt: { path.append(.receipt) },
+                onCancel: { dismiss() }
+            )
+            .toolbar(.hidden, for: .navigationBar)
+            .navigationDestination(for: AddStep.self, destination: destination(for:))
         }
-        .animation(.easeInOut(duration: 0.25), value: stepID)
     }
 
-    private var stepID: Int {
+    // MARK: - Destinations
+
+    @ViewBuilder
+    private func destination(for step: AddStep) -> some View {
         switch step {
-        case .picker:        return 0
-        case .scanner:       return 1
-        case .dateScanner:   return 2
-        case .form:          return 3
-        case .receiptScanner: return 4
+        case .barcode(let type):
+            ScannerView(
+                itemType: type,
+                onBarcode: { code in scanBarcode(code, type: type) },
+                onSkip:    { skipBarcode(type: type) }
+            )
+            .toolbar(.hidden, for: .navigationBar)
+
+        case .dateScanner:
+            DateCompletionView(
+                onDate:   { date in scannedDate = date; path.append(.itemForm) },
+                onCancel: { path.removeLast() }
+            )
+            .toolbar(.hidden, for: .navigationBar)
+
+        case .itemForm:
+            AddItemView(
+                itemType:        itemType,
+                initialBarcode:  scannedBarcode,
+                initialProduct:  scannedProduct,
+                initialDate:     scannedDate,
+                onSave:          { _ in dismiss() }
+            )
+
+        case .receipt:
+            ReceiptScannerView(
+                onImage:  { _ in dismiss() },
+                onCancel: { path.removeLast() }
+            )
+            .toolbar(.hidden, for: .navigationBar)
+        }
+    }
+
+    // MARK: - Transitions
+
+    private func startBarcodeFlow(_ type: ItemType) {
+        itemType = type
+        scannedBarcode = ""
+        scannedProduct = nil
+        scannedDate = nil
+        path.append(.barcode(type))
+    }
+
+    private func scanBarcode(_ code: String, type: ItemType) {
+        scannedBarcode = code
+        Task {
+            scannedProduct = await OpenFoodFactsService.lookup(barcode: code)
+            advanceAfterBarcode(type: type)
+        }
+    }
+
+    private func skipBarcode(type: ItemType) {
+        scannedBarcode = ""
+        scannedProduct = nil
+        advanceAfterBarcode(type: type)
+    }
+
+    private func advanceAfterBarcode(type: ItemType) {
+        switch type {
+        case .hasDate:                  path.append(.dateScanner)
+        case .freshProduce, .frozen:    path.append(.itemForm)
         }
     }
 }

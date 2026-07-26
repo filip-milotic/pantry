@@ -1,70 +1,89 @@
 import SwiftUI
 
 struct ScanFlowView: View {
-    var onSelect: (ItemType) -> Void
-    var onReceipt: () -> Void
-    var onCancel: () -> Void
+    let onSelect: (ItemType) -> Void
+    let onReceipt: () -> Void
+    let onCancel: () -> Void
+
+    @State private var pressedRow: Int? = nil
 
     var body: some View {
-        NavigationStack {
+        ZStack {
+            Color(.systemGroupedBackground).ignoresSafeArea()
+
             VStack(spacing: 0) {
-                Spacer().frame(height: 40)
-
-                Text(S.hasExpiryQuestion)
-                    .font(.title2).bold()
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, 24)
-
-                Spacer().frame(height: 32)
-
-                VStack(spacing: 12) {
-                    flowRow(
-                        icon: "barcode.viewfinder",
-                        iconColor: .pantryAccent,
-                        title: S.hasExpiryYes,
-                        subtitle: S.hasExpiryYesSub
-                    ) { onSelect(.hasDate) }
-
-                    flowRow(
-                        icon: "leaf.fill",
-                        iconColor: .pantryFresh,
-                        title: S.hasExpiryNo,
-                        subtitle: S.hasExpiryNoSub
-                    ) { onSelect(.freshProduce) }
-
-                    flowRow(
-                        icon: "snowflake",
-                        iconColor: .pantryFrozen,
-                        title: S.frozenItem,
-                        subtitle: S.frozenItemSub
-                    ) { onSelect(.frozen) }
-
-                    flowRow(
-                        icon: "doc.viewfinder",
-                        iconColor: .pantryAccent,
-                        title: S.scanItem,
-                        subtitle: S.readingReceipt
-                    ) { onReceipt() }
+                // Nav bar
+                HStack {
+                    Button(action: onCancel) {
+                        Text(S.cancel)
+                            .foregroundStyle(.tint)
+                    }
+                    Spacer()
+                    Text(S.addItem)
+                        .font(.headline)
+                    Spacer()
+                    Color.clear.frame(width: 60)
                 }
                 .padding(.horizontal, 20)
+                .padding(.top, 16)
+                .padding(.bottom, 4)
 
                 Spacer()
-            }
-            .background(Color(.systemGroupedBackground))
-            .navigationTitle(S.addItem)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(S.cancel) { onCancel() }
-                        .foregroundStyle(Color.pantryAccent)
+
+                VStack(spacing: 0) {
+                    Text(S.hasExpiryQuestion)
+                        .font(.title2.bold())
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, 24)
+                        .padding(.bottom, 28)
+
+                    VStack(spacing: 10) {
+                        row(index: 0,
+                            icon: "barcode.viewfinder",
+                            iconColor: .pantryAccent,
+                            iconBg: .pantryAccentBg,
+                            title: S.hasExpiryYes,
+                            subtitle: S.hasExpiryYesSub
+                        ) { onSelect(.hasDate) }
+
+                        row(index: 1,
+                            icon: "leaf.fill",
+                            iconColor: .pantryFresh,
+                            iconBg: .pantryFreshBg,
+                            title: S.hasExpiryNo,
+                            subtitle: S.hasExpiryNoSub
+                        ) { onSelect(.freshProduce) }
+
+                        row(index: 2,
+                            icon: "snowflake",
+                            iconColor: .pantryFrozen,
+                            iconBg: .pantryFrozenBg,
+                            title: S.frozenItem,
+                            subtitle: S.frozenItemSub
+                        ) { onSelect(.frozen) }
+
+                        row(index: 3,
+                            icon: "doc.viewfinder",
+                            iconColor: .pantryExpiring,
+                            iconBg: .pantryExpiringBg,
+                            title: S.scanReceipt,
+                            subtitle: S.scanReceiptSub
+                        ) { onReceipt() }
+                    }
+                    .padding(.horizontal, 20)
                 }
+
+                Spacer()
+                Spacer()
             }
         }
     }
 
-    private func flowRow(
+    private func row(
+        index: Int,
         icon: String,
         iconColor: Color,
+        iconBg: Color,
         title: String,
         subtitle: String,
         action: @escaping () -> Void
@@ -72,33 +91,47 @@ struct ScanFlowView: View {
         Button(action: action) {
             HStack(spacing: 16) {
                 ZStack {
-                    RoundedRectangle(cornerRadius: 12)
-                        .fill(iconColor.opacity(0.14))
-                        .frame(width: 52, height: 52)
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .fill(iconBg)
+                        .frame(width: 54, height: 54)
                     Image(systemName: icon)
-                        .font(.system(size: 22))
+                        .font(.system(size: 23, weight: .medium))
                         .foregroundStyle(iconColor)
                 }
 
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: 3) {
                     Text(title)
-                        .font(.headline)
+                        .font(.body.weight(.semibold))
                         .foregroundStyle(.primary)
                     Text(subtitle)
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                         .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
 
-                Spacer()
+                Spacer(minLength: 0)
 
                 Image(systemName: "chevron.right")
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(.tertiary)
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(Color(.tertiaryLabel))
             }
             .padding(16)
-            .background(Color(.systemBackground), in: RoundedRectangle(cornerRadius: 16))
+            .background(
+                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                    .fill(Color(.secondarySystemGroupedBackground))
+            )
+            .scaleEffect(pressedRow == index ? 0.97 : 1.0)
         }
         .buttonStyle(.plain)
+        .simultaneousGesture(
+            DragGesture(minimumDistance: 0)
+                .onChanged { _ in
+                    withAnimation(.easeOut(duration: 0.1)) { pressedRow = index }
+                }
+                .onEnded { _ in
+                    withAnimation(.spring(response: 0.3, dampingFraction: 0.6)) { pressedRow = nil }
+                }
+        )
     }
 }

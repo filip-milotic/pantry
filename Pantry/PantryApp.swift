@@ -52,7 +52,7 @@ struct RootView: View {
         }
         .ignoresSafeArea(.keyboard)
         .fullScreenCover(isPresented: $showAddFlow) {
-            AddFlowCoordinator { showAddFlow = false }
+            AddFlowCoordinator()
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { checkReceiptOpenSignal() }

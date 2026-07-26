@@ -67,7 +67,7 @@ extension DateCameraCoordinator {
         set { objc_setAssociatedObject(self, &dateCamKey, newValue, .OBJC_ASSOCIATION_RETAIN) }
     }
 }
-private var dateCamKey: UInt8 = 0
+private var dateCamKey = "dateSession"
 
 // MARK: - DateCompletionView
 
@@ -109,29 +109,16 @@ struct DateCompletionView: View {
     }
 
     var body: some View {
-        VStack(spacing: 0) {
-            // Nav bar
-            HStack {
-                Button(S.cancel, action: onCancel)
-                    .foregroundStyle(.white)
-                Spacer()
-                Text(S.scannerTitleExpiry)
-                    .font(.caption).bold()
-                    .foregroundStyle(.white.opacity(0.8))
-                Spacer()
-                Button { torchOn.toggle() } label: {
-                    Image(systemName: torchOn ? "flashlight.on.fill" : "flashlight.off.fill")
-                        .foregroundStyle(.white)
-                }
-            }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 10)
+        ZStack(alignment: .bottom) {
+            // ── Full-screen live camera background ────────────────────
+            Color.black.ignoresSafeArea()
 
-            // Camera
             DateCameraView(
                 onDate: { date in
-                    detectedDate = date
-                    scanningActive = false
+                    withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) {
+                        detectedDate = date
+                        scanningActive = false
+                    }
                     let c = Calendar.current.dateComponents([.day, .month, .year], from: date)
                     selectedDay   = c.day   ?? selectedDay
                     selectedMonth = c.month ?? selectedMonth
@@ -140,101 +127,174 @@ struct DateCompletionView: View {
                 torchOn: $torchOn,
                 scanningActive: $scanningActive
             )
-            .frame(height: 140)
-            .clipShape(RoundedRectangle(cornerRadius: 14))
-            .padding(.horizontal, 14)
+            .ignoresSafeArea()
 
-            // State chip
-            Group {
-                if let found = detectedDate {
-                    HStack(spacing: 10) {
-                        Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(S.dateFoundLabel).font(.caption2).foregroundStyle(.secondary)
-                            Text(found, format: .dateTime.day().month(.wide).year())
-                                .font(.subheadline).bold()
-                        }
-                        Spacer()
-                    }
-                    .padding(12)
-                    .background(.green.opacity(0.1), in: RoundedRectangle(cornerRadius: Theme.Radius.card))
-                    .overlay(RoundedRectangle(cornerRadius: Theme.Radius.card).stroke(.green.opacity(0.3)))
-                    .padding(.horizontal, 14)
-                } else {
-                    Text(S.noDateYet)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .padding(.vertical, 8)
-                }
-            }
-            .padding(.top, 10)
+            // Gradient so the glass panel reads clearly over the camera
+            LinearGradient(
+                colors: [.clear, .black.opacity(0.6)],
+                startPoint: .init(x: 0.5, y: 0.35),
+                endPoint: .bottom
+            )
+            .ignoresSafeArea()
+            .allowsHitTesting(false)
 
-            Text(S.adjustBelow)
-                .font(.caption2)
-                .foregroundStyle(.tertiary)
-                .padding(.top, 6)
+            // ── Floating glass panel ──────────────────────────────────
+            VStack(spacing: 0) {
+                // Date chip / waiting state
+                dateStatusChip
+                    .padding(.horizontal, 20)
+                    .padding(.top, 20)
 
-            // 3-column wheel picker
-            HStack(spacing: 0) {
-                Picker("", selection: $selectedDay) {
-                    ForEach(1...31, id: \.self) { Text("\($0)").tag($0) }
-                }
-                .pickerStyle(.wheel)
-                .frame(maxWidth: .infinity)
-
-                Picker("", selection: $selectedMonth) {
-                    ForEach(1...12, id: \.self) { i in
-                        Text(monthNames[i - 1]).tag(i)
-                    }
-                }
-                .pickerStyle(.wheel)
-                .frame(maxWidth: .infinity)
-
-                Picker("", selection: $selectedYear) {
-                    ForEach(currentYear...(currentYear + 6), id: \.self) { Text("\($0)").tag($0) }
-                }
-                .pickerStyle(.wheel)
-                .frame(maxWidth: .infinity)
-            }
-            .frame(height: 140)
-            .padding(.horizontal, 14)
-
-            // Primary CTA
-            Button {
-                guard let date = wheelDate else { return }
-                onDate(date)
-            } label: {
-                Text(S.useThisDate)
-                    .font(.headline)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 14)
-                    .background(.green, in: RoundedRectangle(cornerRadius: Theme.Radius.button))
-                    .foregroundStyle(.black)
-            }
-            .padding(.horizontal, 14)
-
-            Button {
-                detectedDate   = nil
-                scanningActive = true
-            } label: {
-                Text(S.scanAgainShort)
-                    .font(.subheadline)
+                Text(S.adjustBelow)
+                    .font(.caption)
                     .foregroundStyle(.secondary)
-            }
-            .padding(.top, 6)
+                    .padding(.top, 10)
+                    .padding(.bottom, 4)
 
-            Button(S.enterManually) { showManualEntry = true }
-                .font(.footnote)
-                .foregroundStyle(Color.accentColor)
-                .padding(.top, 4)
-                .padding(.bottom, 16)
+                // 3-column wheel picker — always visible
+                HStack(spacing: 0) {
+                    Picker("", selection: $selectedDay) {
+                        ForEach(1...31, id: \.self) { Text("\($0)").tag($0) }
+                    }
+                    .pickerStyle(.wheel)
+                    .frame(maxWidth: .infinity)
+
+                    Picker("", selection: $selectedMonth) {
+                        ForEach(1...12, id: \.self) { i in
+                            Text(monthNames[i - 1]).tag(i)
+                        }
+                    }
+                    .pickerStyle(.wheel)
+                    .frame(maxWidth: .infinity)
+
+                    Picker("", selection: $selectedYear) {
+                        ForEach(currentYear...(currentYear + 6), id: \.self) {
+                            Text("\($0)").tag($0)
+                        }
+                    }
+                    .pickerStyle(.wheel)
+                    .frame(maxWidth: .infinity)
+                }
+                .frame(height: 150)
+                .padding(.horizontal, 8)
+
+                // Primary CTA
+                Button {
+                    guard let date = wheelDate else { return }
+                    onDate(date)
+                } label: {
+                    Text(S.useThisDate)
+                        .font(.headline)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 16)
+                        .background(.green, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                        .foregroundStyle(.black)
+                }
+                .padding(.horizontal, 20)
+
+                // Secondary links
+                HStack {
+                    Button {
+                        withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) {
+                            detectedDate = nil
+                            scanningActive = true
+                        }
+                    } label: {
+                        Text(S.scanAgainShort)
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                    }
+
+                    Spacer()
+
+                    Button(S.enterManually) { showManualEntry = true }
+                        .font(.subheadline)
+                        .foregroundStyle(.tint)
+                }
+                .padding(.horizontal, 24)
+                .padding(.top, 12)
+                .padding(.bottom, 36)
+            }
+            .background(
+                .ultraThinMaterial,
+                in: RoundedRectangle(cornerRadius: 32, style: .continuous)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 32, style: .continuous)
+                    .strokeBorder(.white.opacity(0.12), lineWidth: 0.5)
+            )
+            .padding(.horizontal, 12)
+            .padding(.bottom, 12)
+
+            // ── Top controls ─────────────────────────────────────────
+            VStack {
+                HStack {
+                    glassIconButton(systemName: "chevron.left", action: onCancel)
+                    Spacer()
+                    glassIconButton(
+                        systemName: torchOn ? "flashlight.on.fill" : "flashlight.off.fill",
+                        action: { torchOn.toggle() }
+                    )
+                }
+                .padding(.horizontal, 20)
+                .padding(.top, 60)
+                Spacer()
+            }
         }
-        .background(.black)
         .sheet(isPresented: $showManualEntry) {
             ManualDateEntrySheet { date in
                 showManualEntry = false
                 onDate(date)
             }
+        }
+    }
+
+    @ViewBuilder
+    private var dateStatusChip: some View {
+        if let found = detectedDate {
+            HStack(spacing: 10) {
+                Image(systemName: "checkmark.circle.fill")
+                    .foregroundStyle(.green)
+                    .font(.title3)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(S.dateFoundLabel)
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                    Text(found, format: .dateTime.day().month(.wide).year())
+                        .font(.subheadline.bold())
+                }
+                Spacer()
+            }
+            .padding(14)
+            .background(.green.opacity(0.12), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .strokeBorder(.green.opacity(0.35), lineWidth: 0.5)
+            )
+            .transition(.scale(scale: 0.9).combined(with: .opacity))
+        } else {
+            HStack(spacing: 10) {
+                ProgressView()
+                    .tint(.secondary)
+                Text(S.noDateYet)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.vertical, 6)
+            .transition(.opacity)
+        }
+    }
+
+    private func glassIconButton(systemName: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: systemName)
+                .font(.system(size: 17, weight: .semibold))
+                .frame(width: 42, height: 42)
+                .foregroundStyle(.white)
+                .background(.ultraThinMaterial, in: Circle())
+                .overlay(Circle().strokeBorder(.white.opacity(0.15), lineWidth: 0.5))
+                .contentTransition(.symbolEffect(.replace))
         }
     }
 }

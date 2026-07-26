@@ -30,6 +30,8 @@ struct HomeView: View {
     @State private var searchText = ""
     @State private var showTriageFlow = false
     @State private var triageInitialCount = 0
+    @State private var showCleanup = false
+    @State private var showShoppingList = false
 
     // Shopping list
     @State private var pendingDeleteItem: PantryItem?
@@ -52,6 +54,10 @@ struct HomeView: View {
 
     private var urgentCount: Int {
         items.filter { $0.daysUntilExpiry <= 3 && !$0.expiryDateUnknown }.count
+    }
+
+    private var cleanupItems: [PantryItem] {
+        items.filter { !$0.isFrozen }
     }
 
     private var sortMenu: some View {
@@ -102,6 +108,28 @@ struct HomeView: View {
                 sortMenu
                     .foregroundStyle(Color.pantryAccent)
                     .font(.system(size: 18))
+
+                Button {
+                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                    showShoppingList = true
+                } label: {
+                    Image(systemName: "cart.fill")
+                        .font(.system(size: 18))
+                        .foregroundStyle(Color.pantryAccent)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(S.shoppingList)
+
+                Button {
+                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                    showCleanup = true
+                } label: {
+                    Image(systemName: "sparkles")
+                        .font(.system(size: 18))
+                        .foregroundStyle(Color.pantryAccent)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(S.cleanup)
 
                 Button {
                     UIImpactFeedbackGenerator(style: .light).impactOccurred()
@@ -203,6 +231,9 @@ struct HomeView: View {
             .sheet(isPresented: $isShowingStatistik) {
                 NavigationStack { StatisticsView() }
             }
+            .sheet(isPresented: $showShoppingList) {
+                NavigationStack { ShoppingListView() }
+            }
             .sheet(item: $itemToAddToList) { target in
                 QuantityPickerSheet(
                     itemName: target.name,
@@ -239,6 +270,9 @@ struct HomeView: View {
                 ReceiptTriageView(items: triageItems) {
                     showTriageFlow = false
                 }
+            }
+            .fullScreenCover(isPresented: $showCleanup) {
+                CleanupView(items: cleanupItems)
             }
             .task(id: widgetRefreshKey) {
                 PantryShared.reloadWidgets()
