@@ -25,6 +25,7 @@
 		D379B4612F966C52007ADE59 /* StatisticsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D379B4602F966C52007ADE59 /* StatisticsView.swift */; };
 		D3B556812F979E8200BB7E9A /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D3B556802F979E8200BB7E9A /* WidgetKit.framework */; };
 		D3B556832F979E8200BB7E9A /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D3B556822F979E8200BB7E9A /* SwiftUI.framework */; };
+		CC00000100000000000000B0 /* Charts.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = CC00000100000000000000AF /* Charts.framework */; };
 		D3B556942F979E8400BB7E9A /* PantryWidgetsExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = D3B5567E2F979E8200BB7E9A /* PantryWidgetsExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		D3B556A02F979E8400BB7E9A /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = A100000100000000000000FB /* Theme.swift */; };
 		D3B556A12F979E8400BB7E9A /* PantryItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = A100000100000000000000FC /* PantryItem.swift */; };
@@ -57,6 +58,8 @@
 		EE00001E00000000000000AE /* ScanFlowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE00000100000000000000AE /* ScanFlowView.swift */; };
 		EE00001F00000000000000AF /* CustomTabBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE00000100000000000000AF /* CustomTabBar.swift */; };
 		EE00002000000000000000B0 /* CloudSharingController.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE00000100000000000000B0 /* CloudSharingController.swift */; };
+		CC00000100000000000000A1 /* CleanupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC00000100000000000000A0 /* CleanupView.swift */; };
+		CC00000200000000000000B1 /* ReceiptImportViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC00000200000000000000B0 /* ReceiptImportViews.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -112,6 +115,7 @@
 		D3B5567E2F979E8200BB7E9A /* PantryWidgetsExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = PantryWidgetsExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		D3B556802F979E8200BB7E9A /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
 		D3B556822F979E8200BB7E9A /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
+		CC00000100000000000000AF /* Charts.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Charts.framework; path = System/Library/Frameworks/Charts.framework; sourceTree = SDKROOT; };
 		D3B5569C2F979E9E00BB7E9A /* PantryWidgetsExtension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = PantryWidgetsExtension.entitlements; sourceTree = "<group>"; };
 		D3B5569D2F979F1F00BB7E9A /* Pantry.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Pantry.entitlements; sourceTree = "<group>"; };
 		D3B556C02F979E8400BB7E9A /* ShoppingListItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShoppingListItem.swift; sourceTree = "<group>"; };
@@ -141,6 +145,8 @@
 		EE00000100000000000000AE /* ScanFlowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScanFlowView.swift; sourceTree = "<group>"; };
 		EE00000100000000000000AF /* CustomTabBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomTabBar.swift; sourceTree = "<group>"; };
 		EE00000100000000000000B0 /* CloudSharingController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudSharingController.swift; sourceTree = "<group>"; };
+		CC00000100000000000000A0 /* CleanupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CleanupView.swift; sourceTree = "<group>"; };
+		CC00000200000000000000B0 /* ReceiptImportViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReceiptImportViews.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -170,6 +176,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				CC00000100000000000000B0 /* Charts.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -284,6 +291,8 @@
 				EE00000100000000000000AE /* ScanFlowView.swift */,
 				EE00000100000000000000AF /* CustomTabBar.swift */,
 				EE00000100000000000000B0 /* CloudSharingController.swift */,
+				CC00000100000000000000A0 /* CleanupView.swift */,
+				CC00000200000000000000B0 /* ReceiptImportViews.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -293,6 +302,7 @@
 			children = (
 				D3B556802F979E8200BB7E9A /* WidgetKit.framework */,
 				D3B556822F979E8200BB7E9A /* SwiftUI.framework */,
+				CC00000100000000000000AF /* Charts.framework */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -497,6 +507,8 @@
 				EE00001E00000000000000AE /* ScanFlowView.swift in Sources */,
 				EE00001F00000000000000AF /* CustomTabBar.swift in Sources */,
 				EE00002000000000000000B0 /* CloudSharingController.swift in Sources */,
+				CC00000100000000000000A1 /* CleanupView.swift in Sources */,
+				CC00000200000000000000B1 /* ReceiptImportViews.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -70,6 +70,10 @@ struct ReceiptScannerView: View {
 
     var body: some View {
         ZStack(alignment: .bottom) {
+            // Chrome here is white; without this the whole screen is white-on-white
+            // whenever the feed is absent or slow to start.
+            Color.black.ignoresSafeArea()
+
             ReceiptCameraUIView(onCapture: { image in
                 triggerCapture = false
                 onImage(image)

@@ -32,6 +32,8 @@ struct HomeView: View {
     @State private var triageInitialCount = 0
     @State private var showCleanup = false
     @State private var showShoppingList = false
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var isImportingReceipt = false
 
     // Shopping list
     @State private var pendingDeleteItem: PantryItem?
@@ -225,6 +227,12 @@ struct HomeView: View {
             .opacity(showLaunchOverlay ? 0.94 : 1)
             .animation(.easeOut(duration: 0.28), value: showLaunchOverlay)
             .toolbar(.hidden, for: .navigationBar)
+            // A PDF shared in from Kivra lands in the app group; pick it up on
+            // return so the triage banner appears without any extra step.
+            .task { await importPendingReceiptIfNeeded() }
+            .onChange(of: scenePhase) { _, phase in
+                if phase == .active { Task { await importPendingReceiptIfNeeded() } }
+            }
             .sheet(isPresented: $showSettings) {
                 SettingsView()
             }
@@ -522,6 +530,15 @@ struct HomeView: View {
         }
         pendingDeleteItem = nil
         pendingDeleteOutcome = nil
+    }
+
+    private func importPendingReceiptIfNeeded() async {
+        guard ReceiptImportService.hasPendingReceipt, !isImportingReceipt else { return }
+        isImportingReceipt = true
+        defer { isImportingReceipt = false }
+        // Failures are silent by design: the PDF is consumed either way, and the
+        // user didn't explicitly ask for an import at this moment.
+        _ = try? await ReceiptImportService.shared.importPendingReceipt(into: modelContext)
     }
 
     private func addToShoppingList(name: String, quantity: Int) {

@@ -7,6 +7,9 @@ private enum AddStep: Hashable {
     /// Carries its own type so the destination never depends on separately
     /// updated state that may not have propagated yet.
     case itemForm(ItemType)
+    case receiptSource
+    case receiptCamera
+    case kivra
 }
 
 // MARK: - Coordinator
@@ -23,15 +26,45 @@ struct AddFlowCoordinator: View {
     @State private var scannedProduct: OFFProduct? = nil
     @State private var scannedDate: Date? = nil
 
+    @Environment(\.modelContext) private var modelContext
+    @State private var isReadingReceipt = false
+    @State private var receiptItems: [PantryItem] = []
+    @State private var receiptError: String? = nil
+
     var body: some View {
         NavigationStack(path: $path) {
             ScanFlowView(
                 onSelect: start(_:),
+                onReceipt: { path.append(.receiptSource) },
                 onCancel: { dismiss() }
             )
             .navigationDestination(for: AddStep.self, destination: destination(for:))
         }
         .tint(Color.pantryAccent)
+        .overlay {
+            if isReadingReceipt {
+                ZStack {
+                    Color.black.opacity(0.35).ignoresSafeArea()
+                    VStack(spacing: 14) {
+                        ProgressView()
+                        Text(S.readingReceipt).font(.subheadline)
+                    }
+                    .padding(28)
+                    .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                }
+            }
+        }
+        .fullScreenCover(isPresented: .constant(!receiptItems.isEmpty)) {
+            ReceiptTriageView(items: receiptItems) {
+                receiptItems = []
+                dismiss()
+            }
+        }
+        .alert(S.receiptFailTitle, isPresented: .constant(receiptError != nil)) {
+            Button(S.ok) { receiptError = nil }
+        } message: {
+            Text(receiptError ?? "")
+        }
     }
 
     // MARK: - Destinations
@@ -57,6 +90,41 @@ struct AddFlowCoordinator: View {
                 onSave:          { _ in dismiss() }
             )
 
+        case .receiptSource:
+            ReceiptSourceView(
+                onCamera: { path.append(.receiptCamera) },
+                onKivra:  { path.append(.kivra) }
+            )
+
+        case .receiptCamera:
+            ReceiptScannerView(
+                onImage:  { image in readReceipt(image) },
+                onCancel: { path.removeLast() }
+            )
+            .toolbar(.hidden, for: .navigationBar)
+
+        case .kivra:
+            KivraImportView()
+        }
+    }
+
+    // MARK: - Receipt
+
+    private func readReceipt(_ image: UIImage) {
+        isReadingReceipt = true
+        Task {
+            defer { isReadingReceipt = false }
+            do {
+                let items = try await ReceiptImportService.shared
+                    .importItems(from: image, into: modelContext)
+                guard !items.isEmpty else {
+                    receiptError = S.receiptNoItemsFound
+                    return
+                }
+                receiptItems = items
+            } catch {
+                receiptError = error.localizedDescription
+            }
         }
     }
 

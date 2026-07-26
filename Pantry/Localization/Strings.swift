@@ -82,6 +82,17 @@ enum S {
     static var save:                String { isSv ? "Spara"                         : "Save" }
     static var done:                String { isSv ? "Klar"                          : "Done" }
 
+    // MARK: – Cleanup
+    static var cleanup:             String { isSv ? "Städa kylen"                   : "Cleanup" }
+    static var cleanupKeep:         String { isSv ? "Behåll"                        : "Keep" }
+    static var cleanupDiscard:      String { isSv ? "Kasta"                         : "Discard" }
+    static var cleanupDoneTitle:    String { isSv ? "Klart!"                        : "All done!" }
+    static var cleanupDoneSub:      String { isSv ? "Alla varor är genomgångna"     : "All items reviewed" }
+    static var cleanupEmpty:        String { isSv ? "Inget att städa"               : "Nothing to clean up" }
+    static var cleanupEmptySub:     String { isSv ? "Kylen verkar ren redan"        : "Your fridge looks clean already" }
+    static var close:               String { isSv ? "Stäng"                         : "Close" }
+    static var expiryDate:          String { isSv ? "Bäst före"                     : "Best before" }
+
     // Expiry question
     static var hasExpiryQuestion:   String { isSv ? "Har varan ett bäst-före-datum?" : "Does this item have an expiry date?" }
     static var hasExpiryYes:        String { isSv ? "Ja, det finns ett datum"       : "Yes, it has a date" }
@@ -235,6 +246,28 @@ enum S {
     static var scanReceiptSub:        String { isSv ? "Lägg till flera varor från ett kvitto" : "Add multiple items from a receipt" }
     static var receiptFailTitle:      String { isSv ? "Kunde inte läsa kvittot"       : "Could Not Read Receipt" }
     static var receiptFailMessage:    String { isSv ? "Vi kunde inte läsa kvittot. Prova att hålla kameran rakare och se till att kvittot är välbelyst." : "We could not read the receipt. Try holding the camera straighter and make sure the receipt is well lit." }
+
+    // MARK: – Receipt source picker
+    static var receiptSourceTitle:    String { isSv ? "Hur vill du lägga till kvittot?" : "How do you want to add the receipt?" }
+    static var receiptCamera:         String { isSv ? "Skanna med kameran"           : "Scan with Camera" }
+    static var receiptCameraSub:      String { isSv ? "Ta ett foto av kvittot"       : "Take a photo of the receipt" }
+    static var receiptKivra:          String { isSv ? "Importera från Kivra"         : "Import from Kivra" }
+    static var receiptKivraSub:       String { isSv ? "Dela en PDF från Kivra till Pantry" : "Share a PDF from Kivra to Pantry" }
+
+    // MARK: – Kivra instructions
+    static var kivraTitle:            String { isSv ? "Importera från Kivra"         : "Import from Kivra" }
+    static var kivraIntro:            String { isSv ? "Kvitton i Kivra delas som PDF. Så här gör du:" : "Receipts in Kivra are shared as PDFs. Here's how:" }
+    static var kivraStep1:            String { isSv ? "Öppna Kivra och välj kvittot du vill lägga till." : "Open Kivra and pick the receipt you want to add." }
+    static var kivraStep2:            String { isSv ? "Tryck på dela-ikonen."        : "Tap the share icon." }
+    static var kivraStep3:            String { isSv ? "Välj Pantry i dellistan."     : "Choose Pantry in the share sheet." }
+    static var kivraStep4:            String { isSv ? "Kvittot läses in automatiskt när du kommer tillbaka hit." : "The receipt is read automatically when you come back here." }
+    static var kivraOpenButton:       String { isSv ? "Öppna Kivra"                  : "Open Kivra" }
+    static var kivraNotInstalled:     String { isSv ? "Kivra verkar inte vara installerat." : "Kivra doesn't appear to be installed." }
+
+    // MARK: – Receipt extraction
+    static var receiptNoAITitle:      String { isSv ? "Ingen AI vald"                : "No AI Selected" }
+    static var receiptNoAIMessage:    String { isSv ? "Kvittoläsning fungerar bäst med Apple Intelligence eller en egen API-nyckel. Du kan välja det i Inställningar. Vi gör ett enklare försök så länge." : "Receipt reading works best with Apple Intelligence or your own API key — you can pick one in Settings. We'll make a simpler attempt for now." }
+    static var receiptNoItemsFound:   String { isSv ? "Inga varor hittades på kvittot." : "No items found on the receipt." }
     static var dateMissing:           String { isSv ? "Datum saknas"                  : "Date missing" }
     static func missingDatesCount(_ n: Int) -> String {
         isSv ? "\(n) \(n == 1 ? "vara" : "varor") saknar bäst-före datum" : "\(n) \(n == 1 ? "item" : "items") missing expiry date"

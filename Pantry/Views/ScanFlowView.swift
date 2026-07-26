@@ -2,6 +2,7 @@ import SwiftUI
 
 struct ScanFlowView: View {
     let onSelect: (ItemType) -> Void
+    let onReceipt: () -> Void
     let onCancel: () -> Void
 
     @State private var pressedRow: Int? = nil
@@ -44,6 +45,14 @@ struct ScanFlowView: View {
                             title: S.frozenItem,
                             subtitle: S.frozenItemSub
                         ) { onSelect(.frozen) }
+
+                        row(index: 3,
+                            icon: "doc.viewfinder",
+                            iconColor: .pantryExpiring,
+                            iconBg: .pantryExpiringBg,
+                            title: S.scanReceipt,
+                            subtitle: S.scanReceiptSub
+                        ) { onReceipt() }
                     }
                     .padding(.horizontal, 20)
                 }
