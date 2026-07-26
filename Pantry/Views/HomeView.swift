@@ -51,19 +51,40 @@ struct HomeView: View {
         sortOption.apply(to: activeFilter.apply(to: searchFilteredItems))
     }
 
+    /// Unfiltered this is just the count; filtered it names the filter too, so
+    /// the state survives the stat cards scrolling out of view.
+    private var sectionHeaderLabel: String {
+        let count = displayedItems.count
+        guard activeFilter != .total else { return S.itemCount(count).uppercased() }
+        return "\(activeFilter.label.uppercased()) · \(count)"
+    }
+
     private var urgentCount: Int {
         items.filter { $0.daysUntilExpiry <= 3 && !$0.expiryDateUnknown }.count
     }
 
+    /// Lives in the list's pinned section header, directly above the rows it
+    /// reorders. The label previously rendered in the accent colour without
+    /// being tappable — it looked like a control and wasn't. The chevron is what
+    /// makes the menu legible as a menu.
     private var sortMenu: some View {
         Menu {
             ForEach(SortOption.allCases, id: \.self) { option in
                 sortMenuButton(option)
             }
         } label: {
-            Image(systemName: "arrow.up.arrow.down.circle.fill").imageScale(.large)
+            HStack(spacing: 5) {
+                Image(systemName: sortOption.icon)
+                Text(sortOption.shortTitle)
+                Image(systemName: "chevron.down")
+                    .font(.system(size: 11, weight: .semibold))
+            }
+            .font(.system(size: 13, weight: .semibold))
+            .foregroundStyle(Color.pantryAccent)
+            .contentShape(Rectangle())
         }
         .accessibilityLabel(S.sortOptions)
+        .accessibilityValue(sortOption.shortTitle)
     }
 
     private func sortMenuButton(_ option: SortOption) -> some View {
@@ -77,34 +98,11 @@ struct HomeView: View {
 
     // MARK: - Floating header pill
 
+    /// Search alone. The title left because the bottom bar's capsule already
+    /// names the section, and sort left because it belongs above the rows it
+    /// reorders — see the list's pinned section header.
     private var floatingHeaderPill: some View {
         VStack(spacing: 10) {
-            // Title row + action buttons
-            HStack(spacing: 14) {
-                HStack(spacing: 7) {
-                    Image(systemName: "basket.fill")
-                        .font(.system(size: 14, weight: .bold))
-                        .foregroundStyle(Color.pantryAccent)
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text(S.pantry)
-                            .font(.system(size: 17, weight: .bold))
-                            .foregroundStyle(Color.pantryText)
-                        if !items.isEmpty {
-                            Text(S.itemCount(items.count))
-                                .font(.system(size: 11, weight: .medium))
-                                .foregroundStyle(Color.pantryTextMuted)
-                                .contentTransition(.numericText())
-                        }
-                    }
-                }
-
-                Spacer()
-
-                sortMenu
-                    .foregroundStyle(Color.pantryAccent)
-                    .font(.system(size: 18))
-            }
-
             // Search field
             HStack(spacing: 8) {
                 Image(systemName: "magnifyingglass")
@@ -137,15 +135,17 @@ struct HomeView: View {
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
         .background {
-            RoundedRectangle(cornerRadius: 22, style: .continuous)
+            // A softer radius at a wider inset, so the pill's corners stop
+            // competing with the screen's much rounder ones.
+            RoundedRectangle(cornerRadius: 28, style: .continuous)
                 .fill(.ultraThinMaterial)
                 .overlay {
-                    RoundedRectangle(cornerRadius: 22, style: .continuous)
+                    RoundedRectangle(cornerRadius: 28, style: .continuous)
                         .strokeBorder(Color.white.opacity(0.30), lineWidth: 1)
                 }
                 .shadow(color: Color.black.opacity(0.07), radius: 16, x: 0, y: 4)
         }
-        .padding(.horizontal, 12)
+        .padding(.horizontal, 16)
         .padding(.top, 8)
         .padding(.bottom, 4)
     }
@@ -338,21 +338,20 @@ struct HomeView: View {
                         }
                     }
                 } header: {
+                    // Pinned by .listStyle(.plain), so this row carries both the
+                    // active filter and the sort control once the stat cards have
+                    // scrolled away.
                     HStack {
-                        Text(S.itemCount(displayedItems.count).uppercased())
+                        Text(sectionHeaderLabel)
                             .font(.system(size: 13, weight: .semibold))
                             .tracking(0.5)
-                            .foregroundStyle(Color.pantryTextMuted)
+                            .foregroundStyle(activeFilter == .total ? Color.pantryTextMuted : Color.pantryAccent)
                             .textCase(nil)
+                            .contentTransition(.numericText())
 
                         Spacer()
 
-                        HStack(spacing: 5) {
-                            Image(systemName: sortOption.icon)
-                            Text(sortOption.shortTitle)
-                        }
-                        .font(.system(size: 13, weight: .semibold))
-                        .foregroundStyle(Color.pantryAccent)
+                        sortMenu
                     }
                     .padding(.horizontal, 4)
                 }
@@ -636,6 +635,16 @@ private enum ItemFilter {
         case .total:  return S.noItems
         case .urgent: return S.noUrgent
         case .fresh:  return S.noFresh
+        }
+    }
+
+    /// Matches the stat card labels, so the pinned row names the same thing the
+    /// card does once the cards have scrolled away.
+    var label: String {
+        switch self {
+        case .total:  return S.total
+        case .urgent: return S.urgent
+        case .fresh:  return S.fresh
         }
     }
 }
