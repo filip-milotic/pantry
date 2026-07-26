@@ -68,7 +68,9 @@ struct NavMenuButton: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    private let diameter: CGFloat = 64
+    /// Shorter than the 64pt `+` circle, so the action stays the largest thing
+    /// on screen without touching it.
+    private let capsuleHeight: CGFloat = 56
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -111,20 +113,43 @@ struct NavMenuButton: View {
 
     // MARK: Toggle
 
+    /// A glass capsule, deliberately unlike the amber `+` circle: different
+    /// silhouette, lighter weight, and wider. That asymmetry is what keeps
+    /// navigation from competing with the primary action.
+    ///
+    /// It is also the same primitive as the pills it expands into, so the open
+    /// state is a pill multiplying rather than a circle morphing.
     private var toggleButton: some View {
         Button {
             UISelectionFeedbackGenerator().selectionChanged()
             withAnimation(motion) { isOpen.toggle() }
         } label: {
-            Image(systemName: isOpen ? "xmark" : selectedTab.icon)
-                .font(.system(size: 24, weight: .semibold))
-                .foregroundStyle(Color.pantryOnAccent)
-                .contentTransition(.symbolEffect(.replace))
-                .frame(width: diameter, height: diameter)
-                .contentShape(Circle())
+            HStack(spacing: 9) {
+                Image(systemName: isOpen ? "xmark" : selectedTab.icon)
+                    .font(.system(size: 21, weight: .semibold))
+                    .foregroundStyle(Color.pantryAccent)
+                    .contentTransition(.symbolEffect(.replace))
+                    .frame(width: 24)
+
+                // The label stays put in both states so the capsule keeps its
+                // width and nothing jumps as the menu opens.
+                Text(selectedTab.label)
+                    .font(.system(size: 15, weight: .medium))
+                    .foregroundStyle(Color.pantryText)
+                    .lineLimit(1)
+
+                Image(systemName: isOpen ? "chevron.down" : "chevron.up")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(Color.pantryTextMuted)
+                    .contentTransition(.symbolEffect(.replace))
+            }
+            .padding(.leading, 15)
+            .padding(.trailing, 18)
+            .frame(height: capsuleHeight)
+            .contentShape(Capsule())
         }
         .buttonStyle(.plain)
-        .accentGlassCircleBackground()
+        .glassCapsuleBackground()
         .accessibilityLabel(isOpen ? S.navMenuCollapse : S.navMenuExpand(selectedTab.label))
     }
 
@@ -211,6 +236,19 @@ struct BottomBar: View {
 // MARK: - Glass treatment
 
 private extension View {
+    /// Matches the material, hairline and shadow of HomeView's header pill and
+    /// the menu pills, so the closed button reads as part of the same family.
+    func glassCapsuleBackground() -> some View {
+        background {
+            Capsule()
+                .fill(.ultraThinMaterial)
+                .overlay {
+                    Capsule().strokeBorder(Color.white.opacity(0.30), lineWidth: 1)
+                }
+                .shadow(color: .black.opacity(0.10), radius: 14, y: 5)
+        }
+    }
+
     func accentGlassCircleBackground() -> some View {
         background {
             Circle()
