@@ -196,6 +196,12 @@ enum S {
 
     // MARK: – Settings
     static var settingsTitle:       String { isSv ? "Inställningar"                 : "Settings" }
+
+    // MARK: – Bottom navigation menu
+    static var navMenuCollapse:     String { isSv ? "Stäng menyn"                    : "Close menu" }
+    static func navMenuExpand(_ section: String) -> String {
+        isSv ? "Öppna menyn. Nuvarande vy: \(section)" : "Open menu. Current section: \(section)"
+    }
     static var freshProduceDisplay: String { isSv ? "Visning för färskvaror"        : "Fresh Produce Display" }
     static var freshProduceFooter:  String { isSv ? "Styr hur tidslinjemärket visas på varukort. Kan åsidosättas per vara när du lägger till den." : "Controls how the timeline badge appears on item cards. Can be overridden per item when adding." }
     static var expiryNotifications: String { isSv ? "Utgångspåminnelser"            : "Expiry Notifications" }

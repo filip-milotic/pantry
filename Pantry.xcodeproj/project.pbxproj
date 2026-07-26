@@ -59,6 +59,7 @@
 		EE00001F00000000000000AF /* CustomTabBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE00000100000000000000AF /* CustomTabBar.swift */; };
 		EE00002000000000000000B0 /* CloudSharingController.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE00000100000000000000B0 /* CloudSharingController.swift */; };
 		CC00000100000000000000A1 /* CleanupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC00000100000000000000A0 /* CleanupView.swift */; };
+		CC00000300000000000000C1 /* BottomBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC00000300000000000000C0 /* BottomBar.swift */; };
 		CC00000200000000000000B1 /* ReceiptImportViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC00000200000000000000B0 /* ReceiptImportViews.swift */; };
 /* End PBXBuildFile section */
 
@@ -146,6 +147,7 @@
 		EE00000100000000000000AF /* CustomTabBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomTabBar.swift; sourceTree = "<group>"; };
 		EE00000100000000000000B0 /* CloudSharingController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudSharingController.swift; sourceTree = "<group>"; };
 		CC00000100000000000000A0 /* CleanupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CleanupView.swift; sourceTree = "<group>"; };
+		CC00000300000000000000C0 /* BottomBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BottomBar.swift; sourceTree = "<group>"; };
 		CC00000200000000000000B0 /* ReceiptImportViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReceiptImportViews.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -292,6 +294,7 @@
 				EE00000100000000000000AF /* CustomTabBar.swift */,
 				EE00000100000000000000B0 /* CloudSharingController.swift */,
 				CC00000100000000000000A0 /* CleanupView.swift */,
+				CC00000300000000000000C0 /* BottomBar.swift */,
 				CC00000200000000000000B0 /* ReceiptImportViews.swift */,
 			);
 			path = Views;
@@ -508,6 +511,7 @@
 				EE00001F00000000000000AF /* CustomTabBar.swift in Sources */,
 				EE00002000000000000000B0 /* CloudSharingController.swift in Sources */,
 				CC00000100000000000000A1 /* CleanupView.swift in Sources */,
+				CC00000300000000000000C1 /* BottomBar.swift in Sources */,
 				CC00000200000000000000B1 /* ReceiptImportViews.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
