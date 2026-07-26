@@ -32,9 +32,10 @@ struct HomeView: View {
     @State private var isImportingReceipt = false
 
     // Shopping list
-    @State private var pendingDeleteItem: PantryItem?
-    @State private var pendingDeleteOutcome: LogOutcome?
-    @State private var showDeleteShoppingPrompt = false
+    @State private var toast: ToastContent?
+    @State private var undoSnapshot: ItemSnapshot?
+    @State private var undoLog: ConsumptionLog?
+    @State private var pendingListAdd: ItemSnapshot?
     @State private var itemToAddToList: ShoppingTarget?
     @State private var shoppingQuantity = 1
 
@@ -194,25 +195,11 @@ struct HomeView: View {
                     shoppingQuantity = 1
                 }
             }
-            .alert(
-                S.addToListQuestion,
-                isPresented: $showDeleteShoppingPrompt,
-                presenting: pendingDeleteItem
-            ) { item in
-                Button(S.addToList) {
-                    addToShoppingList(name: item.name, quantity: 1)
-                    executeDelete()
-                }
-                Button(S.skip, role: .destructive) {
-                    executeDelete()
-                }
-                Button(S.cancel, role: .cancel) {
-                    pendingDeleteItem = nil
-                    pendingDeleteOutcome = nil
-                }
-            } message: { _ in
-                Text(S.addToListMessage)
-            }
+            .pantryToast(
+                $toast,
+                onAction: { addPendingToShoppingList() },
+                onUndo:   { undoLastRemoval() }
+            )
             .fullScreenCover(isPresented: $showTriageFlow) {
                 ReceiptTriageView(items: triageItems) {
                     showTriageFlow = false
@@ -320,7 +307,7 @@ struct HomeView: View {
                     ForEach(displayedItems) { item in
                         ItemCardView(
                             item: item,
-                            onDelete: { promptDelete(item, outcome: nil) },
+                            onDelete: { logAndRemove(item, outcome: nil) },
                             onEdit: { showAddFlow = true }
                         )
                         .id(item.id)
@@ -335,7 +322,7 @@ struct HomeView: View {
                         )
                         .swipeActions(edge: .leading, allowsFullSwipe: true) {
                             Button {
-                                promptDelete(item, outcome: .consumed)
+                                logAndRemove(item, outcome: .consumed)
                             } label: {
                                 Label(S.ateIt, systemImage: "checkmark.circle.fill")
                             }
@@ -343,7 +330,7 @@ struct HomeView: View {
                         }
                         .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                             Button {
-                                promptDelete(item, outcome: .discarded)
+                                logAndRemove(item, outcome: .discarded)
                             } label: {
                                 Label(S.hadToToss, systemImage: "trash.fill")
                             }
@@ -437,16 +424,16 @@ struct HomeView: View {
 
     // MARK: - Helpers
 
-    private func promptDelete(_ item: PantryItem, outcome: LogOutcome?) {
+    /// Logs and removes the item immediately, then offers the shopping list via a
+    /// toast. Nothing blocks the swipe.
+    private func logAndRemove(_ item: PantryItem, outcome: LogOutcome?) {
         UIImpactFeedbackGenerator(style: .medium).impactOccurred()
-        pendingDeleteItem = item
-        pendingDeleteOutcome = outcome
-        showDeleteShoppingPrompt = true
-    }
 
-    private func executeDelete() {
-        guard let item = pendingDeleteItem else { return }
-        if let outcome = pendingDeleteOutcome {
+        // Captured before the delete so Undo can rebuild the item faithfully.
+        let snapshot = ItemSnapshot(item)
+        var insertedLog: ConsumptionLog?
+
+        if let outcome {
             let log = ConsumptionLog(
                 productName: item.name,
                 category: item.category.isEmpty ? "Other" : item.category,
@@ -455,17 +442,55 @@ struct HomeView: View {
                 actualDuration: item.daysSincePurchase,
                 outcome: outcome
             )
-            withAnimation {
-                modelContext.insert(log)
-                modelContext.delete(item)
-            }
-        } else {
-            withAnimation {
-                modelContext.delete(item)
-            }
+            insertedLog = log
+            modelContext.insert(log)
         }
-        pendingDeleteItem = nil
-        pendingDeleteOutcome = nil
+
+        withAnimation { modelContext.delete(item) }
+        try? modelContext.save()
+
+        undoSnapshot = snapshot
+        undoLog = insertedLog
+        pendingListAdd = snapshot
+
+        let message: String
+        switch outcome {
+        case .consumed:  message = S.loggedAte(snapshot.name)
+        case .discarded: message = S.loggedTossed(snapshot.name)
+        case nil:        message = snapshot.name
+        }
+        toast = ToastContent(message: message, actionTitle: S.addToList, undoTitle: S.undo)
+    }
+
+    /// Rebuilds the deleted item and removes the log written alongside it.
+    ///
+    /// SwiftData deletes cannot be rolled back, so this is a re-create: every
+    /// field is restored but the item carries a new identity.
+    private func undoLastRemoval() {
+        guard let snapshot = undoSnapshot else { return }
+        withAnimation { modelContext.insert(snapshot.rebuilt()) }
+        if let log = undoLog { modelContext.delete(log) }
+        try? modelContext.save()
+        undoSnapshot = nil
+        undoLog = nil
+        pendingListAdd = nil
+    }
+
+    /// Adds the just-removed item to the default shopping list.
+    private func addPendingToShoppingList() {
+        guard let snapshot = pendingListAdd,
+              let list = ShoppingList.defaultList(in: modelContext) else { return }
+        let entry = ShoppingListItem(
+            name: snapshot.name,
+            quantity: 1,
+            category: snapshot.category,
+            list: list
+        )
+        modelContext.insert(entry)
+        try? modelContext.save()
+        pendingListAdd = nil
+        // Replace the toast so the destination is never ambiguous.
+        toast = ToastContent(message: S.addedToList(list.name), actionTitle: nil, undoTitle: nil)
     }
 
     private func importPendingReceiptIfNeeded() async {
@@ -477,9 +502,12 @@ struct HomeView: View {
         _ = try? await ReceiptImportService.shared.importPendingReceipt(into: modelContext)
     }
 
-    private func addToShoppingList(name: String, quantity: Int) {
-        let entry = ShoppingListItem(name: name, quantity: quantity)
+    private func addToShoppingList(name: String, quantity: Int, category: String = "") {
+        guard let list = ShoppingList.defaultList(in: modelContext) else { return }
+        let entry = ShoppingListItem(name: name, quantity: quantity, category: category, list: list)
         modelContext.insert(entry)
+        try? modelContext.save()
+        toast = ToastContent(message: S.addedToList(list.name), actionTitle: nil, undoTitle: nil)
     }
 
     private func playLaunchAnimationIfNeeded() {
@@ -864,4 +892,74 @@ private struct UrgentBanner: View {
 private struct ShoppingTarget: Identifiable {
     let id = UUID()
     let name: String
+}
+
+/// Every value needed to rebuild a deleted `PantryItem`.
+///
+/// SwiftData deletes cannot be rolled back, so Undo re-creates the item from this
+/// rather than restoring it. Mirrors `PantryItem.init` in full so nothing is
+/// silently dropped — a partial snapshot would quietly lose freeze history.
+struct ItemSnapshot {
+    let name: String
+    let expiryDate: Date
+    let barcode: String
+    let brand: String
+    let category: String
+    let quantity: Int
+    let estimatedDuration: Int?
+    let dateMode: DateModePreference?
+    let noExpiryDate: Bool
+    let isFrozen: Bool
+    let expiryDateUnknown: Bool
+    let needsDateTriage: Bool
+    let source: String?
+    let purchaseDate: Date?
+    let frozenDate: Date?
+    let defrostedDate: Date?
+    let postFreezeExpiryDays: Int?
+    let originalExpiryDate: Date?
+
+    init(_ item: PantryItem) {
+        name                 = item.name
+        expiryDate           = item.expiryDate
+        barcode              = item.barcode
+        brand                = item.brand
+        category             = item.category
+        quantity             = item.quantity
+        estimatedDuration    = item.estimatedDuration
+        dateMode             = item.dateMode
+        noExpiryDate         = item.noExpiryDate
+        isFrozen             = item.isFrozen
+        expiryDateUnknown    = item.expiryDateUnknown
+        needsDateTriage      = item.needsDateTriage
+        source               = item.source
+        purchaseDate         = item.purchaseDate
+        frozenDate           = item.frozenDate
+        defrostedDate        = item.defrostedDate
+        postFreezeExpiryDays = item.postFreezeExpiryDays
+        originalExpiryDate   = item.originalExpiryDate
+    }
+
+    func rebuilt() -> PantryItem {
+        PantryItem(
+            name: name,
+            expiryDate: expiryDate,
+            barcode: barcode,
+            brand: brand,
+            category: category,
+            quantity: quantity,
+            estimatedDuration: estimatedDuration,
+            dateMode: dateMode,
+            noExpiryDate: noExpiryDate,
+            isFrozen: isFrozen,
+            expiryDateUnknown: expiryDateUnknown,
+            needsDateTriage: needsDateTriage,
+            source: source,
+            purchaseDate: purchaseDate,
+            frozenDate: frozenDate,
+            defrostedDate: defrostedDate,
+            postFreezeExpiryDays: postFreezeExpiryDays,
+            originalExpiryDate: originalExpiryDate
+        )
+    }
 }

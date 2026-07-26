@@ -226,10 +226,27 @@ enum PantryShared {
     static let schema = Schema([
         PantryItem.self,
         ConsumptionLog.self,
-        ShoppingListItem.self
+        ShoppingListItem.self,
+        ShoppingList.self
     ])
 
     static func makeModelContainer() -> ModelContainer {
+        // In the simulator, CloudKit containers block for ~30s waiting for iCloud auth
+        // before throwing, stalling App.init() and showing a white screen. Skip them.
+        #if targetEnvironment(simulator)
+        let configurations: [ModelConfiguration] = [
+            ModelConfiguration(
+                schema: schema,
+                groupContainer: .identifier(appGroupID),
+                cloudKitDatabase: .none
+            ),
+            ModelConfiguration(
+                schema: schema,
+                groupContainer: .none,
+                cloudKitDatabase: .none
+            )
+        ]
+        #else
         let configurations: [ModelConfiguration] = [
             ModelConfiguration(
                 schema: schema,
@@ -252,6 +269,7 @@ enum PantryShared {
                 cloudKitDatabase: .none
             )
         ]
+        #endif
 
         for configuration in configurations {
             #if canImport(WidgetKit)

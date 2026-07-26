@@ -46,6 +46,7 @@ struct RootView: View {
     @State private var showSettings = false
     @State private var showCleanup = false
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.modelContext) private var modelContext
 
     @Query(filter: #Predicate<PantryItem> { $0.needsDateTriage == false })
     private var allItems: [PantryItem]
@@ -105,6 +106,9 @@ struct RootView: View {
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { checkReceiptOpenSignal() }
         }
+        // Adopts pre-V4 shopping items into a default list. Idempotent, and runs
+        // here so it happens even if the shopping tab is never opened.
+        .task { ShoppingList.ensureDefaultList(in: modelContext) }
     }
 
     // MARK: - Helpers

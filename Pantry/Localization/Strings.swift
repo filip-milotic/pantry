@@ -197,6 +197,36 @@ enum S {
     // MARK: – Settings
     static var settingsTitle:       String { isSv ? "Inställningar"                 : "Settings" }
 
+    // MARK: – Shopping lists
+    static var shoppingListDefaultName: String { isSv ? "Inköpslista"              : "Shopping list" }
+    static var shoppingListsEmpty:      String { isSv ? "Listan är tom"            : "This list is empty" }
+    static var shoppingListsEmptySub:   String { isSv ? "Lägg till varor nedan, eller svep en vara i skafferiet." : "Add items below, or swipe an item in your pantry." }
+    static var newListTitle:            String { isSv ? "Ny lista"                 : "New list" }
+    static var newListPlaceholder:      String { isSv ? "Listans namn"             : "List name" }
+    static var renameListTitle:         String { isSv ? "Byt namn på listan"       : "Rename list" }
+    static var setAsDefaultList:        String { isSv ? "Använd som standard"      : "Set as default" }
+    static var deleteList:              String { isSv ? "Ta bort listan"           : "Delete list" }
+    static var addItemRow:              String { isSv ? "Lägg till vara"           : "Add item" }
+    static var uncategorised:           String { isSv ? "Övrigt"                   : "Other" }
+    static func checkedCount(_ n: Int) -> String {
+        isSv ? "Avklarat · \(n)" : "Checked · \(n)"
+    }
+    static func listProgress(_ done: Int, _ total: Int) -> String {
+        isSv ? "\(done) av \(total)" : "\(done) of \(total)"
+    }
+
+    // MARK: – Swipe toast
+    static func loggedAte(_ name: String) -> String {
+        isSv ? "\(name) – uppäten" : "\(name) — eaten"
+    }
+    static func loggedTossed(_ name: String) -> String {
+        isSv ? "\(name) – slängd" : "\(name) — tossed"
+    }
+    static func addedToList(_ list: String) -> String {
+        isSv ? "Tillagd i \(list)" : "Added to \(list)"
+    }
+    static var undo:                    String { isSv ? "Ångra"                    : "Undo" }
+
     // MARK: – Bottom navigation menu
     static var navMenuCollapse:     String { isSv ? "Stäng menyn"                    : "Close menu" }
     static func navMenuExpand(_ section: String) -> String {

@@ -27,17 +27,30 @@ enum PantrySchemaV3: VersionedSchema {
     }
 }
 
+// MARK: - Schema V4 (adds ShoppingList; ShoppingListItem gains list + category)
+
+enum PantrySchemaV4: VersionedSchema {
+    static var versionIdentifier = Schema.Version(4, 0, 0)
+    static var models: [any PersistentModel.Type] {
+        [PantryItem.self, ConsumptionLog.self, ShoppingListItem.self, ShoppingList.self]
+    }
+}
+
 // MARK: - Migration Plan
 
 enum PantryMigrationPlan: SchemaMigrationPlan {
     static var schemas: [any VersionedSchema.Type] {
-        [PantrySchemaV1.self, PantrySchemaV2.self, PantrySchemaV3.self]
+        [PantrySchemaV1.self, PantrySchemaV2.self, PantrySchemaV3.self, PantrySchemaV4.self]
     }
     static var stages: [MigrationStage] {
-        // Lightweight: the three new fields are optional/Bool=false — SwiftData handles this automatically.
+        // Lightweight throughout: every added field is optional or has a default,
+        // and ShoppingList is a new model. Relationships cannot be populated by a
+        // lightweight stage — existing items are adopted into a default list by
+        // ShoppingList.ensureDefaultList at launch instead.
         [
             MigrationStage.lightweight(fromVersion: PantrySchemaV1.self, toVersion: PantrySchemaV2.self),
-            MigrationStage.lightweight(fromVersion: PantrySchemaV2.self, toVersion: PantrySchemaV3.self)
+            MigrationStage.lightweight(fromVersion: PantrySchemaV2.self, toVersion: PantrySchemaV3.self),
+            MigrationStage.lightweight(fromVersion: PantrySchemaV3.self, toVersion: PantrySchemaV4.self)
         ]
     }
 }
