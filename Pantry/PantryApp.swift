@@ -17,7 +17,27 @@ struct PantryApp: App {
     }
 }
 
-enum PantryTab { case pantry, recipes }
+enum PantryTab: CaseIterable {
+    case pantry, recipes, shoppingList, statistics
+
+    var icon: String {
+        switch self {
+        case .pantry:       return "basket.fill"
+        case .recipes:      return "fork.knife"
+        case .shoppingList: return "cart.fill"
+        case .statistics:   return "chart.bar.fill"
+        }
+    }
+
+    var label: String {
+        switch self {
+        case .pantry:       return S.pantry
+        case .recipes:      return S.recipesTab
+        case .shoppingList: return S.shoppingList
+        case .statistics:   return S.statistics
+        }
+    }
+}
 
 struct RootView: View {
     @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = false
@@ -43,6 +63,10 @@ struct RootView: View {
                     NavigationStack { HomeView(showAddFlow: $showAddFlow) }
                 case .recipes:
                     NavigationStack { RecipesView() }
+                case .shoppingList:
+                    NavigationStack { ShoppingListView() }
+                case .statistics:
+                    NavigationStack { StatisticsView() }
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
