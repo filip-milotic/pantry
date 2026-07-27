@@ -379,6 +379,9 @@ enum S {
         isSv ? "Kunde inte läsa recept: \(detail)" : "Couldn't read recipes: \(detail)"
     }
     static var apiKeyMissingMessage:    String { isSv ? "Ingen API-nyckel har sparats."          : "No API key has been saved." }
+    static var autoGenerateTitle:       String { isSv ? "Generera automatiskt"                    : "Generate automatically" }
+    static var autoGenerateSub:         String { isSv ? "Nya förslag när skafferiet ändrats"      : "New suggestions when your pantry changes" }
+    static var autoGenerateFooter:      String { isSv ? "Med egen API-nyckel kostar varje generering pengar. Stäng av för att bara generera när du trycker på knappen." : "With your own API key, each generation costs money. Turn this off to generate only when you tap the button." }
     static var aiTierLocalDB:           String { isSv ? "Lokal databas"                          : "Local Database" }
     static var aiTierLocalDBSub:        String { isSv ? "Inbyggda recept, fungerar offline, ingen AI" : "Built-in recipes, works offline, no AI" }
     static var aiTierApple:             String { isSv ? "Apple Intelligence"                      : "Apple Intelligence" }

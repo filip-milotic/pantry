@@ -21,6 +21,7 @@
 		A10000010000000000000014 /* DateCompletionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000010000000000000104 /* DateCompletionView.swift */; };
 		A486C80F898346ACBEDCA0E9 /* RecipeGenerator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1CF31E930CED4E48A1194A5B /* RecipeGenerator.swift */; };
 		CA00FE7DA6C645D9ACF5AA2B /* SuggestionCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90906D4D6C40478692A1A6C2 /* SuggestionCache.swift */; };
+		203AFBBD56984E3BB38450FD /* RecipeStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 064AA136FE1D499BA6A75744 /* RecipeStore.swift */; };
 		ABC0FF446F9C44E3BC524F15 /* AICredentials.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCE7046B7E6C42F2A2A5AF93 /* AICredentials.swift */; };
 		CC00000100000000000000A1 /* CleanupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC00000100000000000000A0 /* CleanupView.swift */; };
 		CC00000100000000000000B0 /* Charts.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = CC00000100000000000000AF /* Charts.framework */; };
@@ -59,7 +60,6 @@
 		DC4DACA6684047018D62D35E /* AIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA80A210069E4AE9819FA56D /* AIClient.swift */; };
 		E1D64B57CA5E4DA49CDB7CDA /* RecipeCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 614A98A2E9794D20A3CD510C /* RecipeCatalog.swift */; };
 		EE00001200000000000000A2 /* KeychainService.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE00000100000000000000A2 /* KeychainService.swift */; };
-		EE00001300000000000000A3 /* RecipeService.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE00000100000000000000A3 /* RecipeService.swift */; };
 		EE00001400000000000000A4 /* FoundationModelsInference.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE00000100000000000000A4 /* FoundationModelsInference.swift */; };
 		EE00001500000000000000A5 /* RecipeCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE00000100000000000000A5 /* RecipeCardView.swift */; };
 		EE00001600000000000000A6 /* RecipesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE00000100000000000000A6 /* RecipesView.swift */; };
@@ -118,6 +118,7 @@
 /* Begin PBXFileReference section */
 		1CF31E930CED4E48A1194A5B /* RecipeGenerator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeGenerator.swift; sourceTree = "<group>"; };
 		90906D4D6C40478692A1A6C2 /* SuggestionCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SuggestionCache.swift; sourceTree = "<group>"; };
+		064AA136FE1D499BA6A75744 /* RecipeStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeStore.swift; sourceTree = "<group>"; };
 		2634706312BE4AFCA9A17124 /* PantryFingerprint.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PantryFingerprint.swift; sourceTree = "<group>"; };
 		4D10A3E5B09C4F019D1AC2DD /* RecipeMatcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeMatcher.swift; sourceTree = "<group>"; };
 		614A98A2E9794D20A3CD510C /* RecipeCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeCatalog.swift; sourceTree = "<group>"; };
@@ -166,7 +167,6 @@
 		DA80A210069E4AE9819FA56D /* AIClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIClient.swift; sourceTree = "<group>"; };
 		DCE7046B7E6C42F2A2A5AF93 /* AICredentials.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AICredentials.swift; sourceTree = "<group>"; };
 		EE00000100000000000000A2 /* KeychainService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainService.swift; sourceTree = "<group>"; };
-		EE00000100000000000000A3 /* RecipeService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeService.swift; sourceTree = "<group>"; };
 		EE00000100000000000000A4 /* FoundationModelsInference.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoundationModelsInference.swift; sourceTree = "<group>"; };
 		EE00000100000000000000A5 /* RecipeCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeCardView.swift; sourceTree = "<group>"; };
 		EE00000100000000000000A6 /* RecipesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipesView.swift; sourceTree = "<group>"; };
@@ -307,12 +307,12 @@
 				D379B4582F966C50007ADE59 /* NotificationService.swift */,
 				EE00000100000000000000A2 /* KeychainService.swift */,
 				DCE7046B7E6C42F2A2A5AF93 /* AICredentials.swift */,
-				EE00000100000000000000A3 /* RecipeService.swift */,
 				614A98A2E9794D20A3CD510C /* RecipeCatalog.swift */,
 				4D10A3E5B09C4F019D1AC2DD /* RecipeMatcher.swift */,
 				2634706312BE4AFCA9A17124 /* PantryFingerprint.swift */,
 				1CF31E930CED4E48A1194A5B /* RecipeGenerator.swift */,
 				90906D4D6C40478692A1A6C2 /* SuggestionCache.swift */,
+				064AA136FE1D499BA6A75744 /* RecipeStore.swift */,
 				EE00000100000000000000A4 /* FoundationModelsInference.swift */,
 				EE00000100000000000000A8 /* AIExtractionService.swift */,
 				DA80A210069E4AE9819FA56D /* AIClient.swift */,
@@ -581,12 +581,12 @@
 				D3B556C52F979E8400BB7E9A /* Strings.swift in Sources */,
 				EE00001200000000000000A2 /* KeychainService.swift in Sources */,
 				ABC0FF446F9C44E3BC524F15 /* AICredentials.swift in Sources */,
-				EE00001300000000000000A3 /* RecipeService.swift in Sources */,
 				E1D64B57CA5E4DA49CDB7CDA /* RecipeCatalog.swift in Sources */,
 				FFE05E7F8F1D4D5D8ABBB315 /* RecipeMatcher.swift in Sources */,
 				10389A1EAB4D4B76AA4ECA0C /* PantryFingerprint.swift in Sources */,
 				A486C80F898346ACBEDCA0E9 /* RecipeGenerator.swift in Sources */,
 				CA00FE7DA6C645D9ACF5AA2B /* SuggestionCache.swift in Sources */,
+				203AFBBD56984E3BB38450FD /* RecipeStore.swift in Sources */,
 				EE00001400000000000000A4 /* FoundationModelsInference.swift in Sources */,
 				EE00001800000000000000A8 /* AIExtractionService.swift in Sources */,
 				DC4DACA6684047018D62D35E /* AIClient.swift in Sources */,

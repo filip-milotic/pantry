@@ -11,6 +11,7 @@ struct SettingsView: View {
     @AppStorage("reminderHour") private var reminderHour = 9
     @AppStorage("reminderMinute") private var reminderMinute = 0
     @AppStorage("aiTier") private var aiTierRaw = "localDB"
+    @AppStorage("recipeAutoGenerate") private var autoGenerate = true
     /// Mirrors the keychain rather than UserDefaults, so the key never sits in
     /// plain preferences. Kept as view state so the row still re-renders on
     /// save and remove.
@@ -271,9 +272,26 @@ struct SettingsView: View {
                     Divider().padding(.leading, 16)
                     apiKeyRow
                 }
+
+                Divider().padding(.leading, 16)
+
+                Toggle(isOn: $autoGenerate) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(S.autoGenerateTitle)
+                            .font(.body)
+                            .foregroundStyle(Color.pantryText)
+                        Text(S.autoGenerateSub)
+                            .font(.footnote)
+                            .foregroundStyle(Color.pantryTextMuted)
+                    }
+                }
+                .tint(Color.pantryAccent)
+                .padding(.horizontal, 16)
+                .frame(minHeight: 52)
             }
 
             SFooter(S.aiSettingsFooter)
+            SFooter(S.autoGenerateFooter)
         }
     }
 
