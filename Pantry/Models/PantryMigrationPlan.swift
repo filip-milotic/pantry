@@ -36,11 +36,20 @@ enum PantrySchemaV4: VersionedSchema {
     }
 }
 
+// MARK: - Schema V5 (adds SavedRecipe)
+
+enum PantrySchemaV5: VersionedSchema {
+    static var versionIdentifier = Schema.Version(5, 0, 0)
+    static var models: [any PersistentModel.Type] {
+        [PantryItem.self, ConsumptionLog.self, ShoppingListItem.self, ShoppingList.self, SavedRecipe.self]
+    }
+}
+
 // MARK: - Migration Plan
 
 enum PantryMigrationPlan: SchemaMigrationPlan {
     static var schemas: [any VersionedSchema.Type] {
-        [PantrySchemaV1.self, PantrySchemaV2.self, PantrySchemaV3.self, PantrySchemaV4.self]
+        [PantrySchemaV1.self, PantrySchemaV2.self, PantrySchemaV3.self, PantrySchemaV4.self, PantrySchemaV5.self]
     }
     static var stages: [MigrationStage] {
         // Lightweight throughout: every added field is optional or has a default,
@@ -50,7 +59,8 @@ enum PantryMigrationPlan: SchemaMigrationPlan {
         [
             MigrationStage.lightweight(fromVersion: PantrySchemaV1.self, toVersion: PantrySchemaV2.self),
             MigrationStage.lightweight(fromVersion: PantrySchemaV2.self, toVersion: PantrySchemaV3.self),
-            MigrationStage.lightweight(fromVersion: PantrySchemaV3.self, toVersion: PantrySchemaV4.self)
+            MigrationStage.lightweight(fromVersion: PantrySchemaV3.self, toVersion: PantrySchemaV4.self),
+            MigrationStage.lightweight(fromVersion: PantrySchemaV4.self, toVersion: PantrySchemaV5.self)
         ]
     }
 }

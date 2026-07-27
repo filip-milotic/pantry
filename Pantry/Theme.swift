@@ -227,7 +227,8 @@ enum PantryShared {
         PantryItem.self,
         ConsumptionLog.self,
         ShoppingListItem.self,
-        ShoppingList.self
+        ShoppingList.self,
+        SavedRecipe.self
     ])
 
     static func makeModelContainer() -> ModelContainer {
