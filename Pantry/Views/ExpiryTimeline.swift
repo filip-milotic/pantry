@@ -143,22 +143,27 @@ struct ExpiryTimeline: View {
 
     // MARK: Track
 
+    private var isSparse: Bool { total <= sparseThreshold }
+
+    /// Bars need room to grow; dots don't. Reserving the bar height in dot mode
+    /// left a band of dead space above them inside the header pill.
+    private var trackLayoutHeight: CGFloat { isSparse ? 30 : 44 }
+
     private var track: some View {
         GeometryReader { geo in
             Group {
-                if total <= sparseThreshold {
+                if isSparse {
                     dots(width: geo.size.width)
                 } else {
                     bars
+                        .frame(height: trackHeight, alignment: .bottom)
                 }
             }
-            .frame(height: trackHeight, alignment: .bottom)
-            // A 28pt track is a poor touch target; the gesture area is taller.
-            .frame(height: 44, alignment: .bottom)
+            .frame(height: trackLayoutHeight, alignment: isSparse ? .center : .bottom)
             .contentShape(Rectangle())
             .gesture(scrub(width: geo.size.width))
         }
-        .frame(height: 44)
+        .frame(height: trackLayoutHeight)
     }
 
     private var bars: some View {

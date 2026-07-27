@@ -197,6 +197,17 @@ enum S {
     // MARK: – Settings
     static var settingsTitle:       String { isSv ? "Inställningar"                 : "Settings" }
 
+    // MARK: – Greeting
+    static func greeting(hour: Int) -> String {
+        switch hour {
+        case 5..<11:  return isSv ? "God morgon"   : "Good morning"
+        case 11..<14: return isSv ? "God middag"   : "Good day"
+        case 14..<18: return isSv ? "God eftermiddag" : "Good afternoon"
+        case 18..<23: return isSv ? "God kväll"    : "Good evening"
+        default:      return isSv ? "God natt"     : "Good night"
+        }
+    }
+
     // MARK: – Expiry timeline
     static func timelineSummary(_ n: Int) -> String {
         isSv ? "\(n) \(n == 1 ? "vara" : "varor") de närmaste två veckorna"

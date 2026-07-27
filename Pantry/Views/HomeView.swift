@@ -113,6 +113,44 @@ struct HomeView: View {
         }
     }
 
+    // MARK: - Greeting
+
+    private var greeting: some View {
+        VStack(alignment: .leading, spacing: 1) {
+            Text(S.greeting(hour: Calendar.current.component(.hour, from: .now)))
+                .font(.system(size: 17, weight: .semibold))
+                .foregroundStyle(Color.pantryText)
+            Text(Self.dateLine)
+                .font(.system(size: 11, weight: .medium))
+                .foregroundStyle(Color.pantryTextMuted)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private static var dateLine: String {
+        let f = DateFormatter()
+        f.locale = .current
+        f.setLocalizedDateFormatFromTemplate("EEEE d MMMM")
+        return f.string(from: .now)
+    }
+
+    /// Greeting and search occupy one fixed-height slot and trade places as the
+    /// list is pulled, so the header never changes height and nothing reflows.
+    private var headerTopRow: some View {
+        ZStack(alignment: .leading) {
+            greeting
+                .opacity(1 - Double(min(1, searchReveal * 1.4)))
+                .offset(y: -8 * searchReveal)
+                .allowsHitTesting(false)
+
+            searchField
+                .opacity(Double(min(1, searchReveal * 1.6)))
+                .offset(y: 10 * (1 - searchReveal))
+                .allowsHitTesting(searchReveal > 0.9)
+        }
+        .frame(height: 42)
+    }
+
     // MARK: - Search field
 
     private var searchField: some View {
@@ -182,14 +220,8 @@ struct HomeView: View {
     /// names the section, and sort left because it belongs above the rows it
     /// reorders — see the list's pinned section header.
     private var floatingHeaderPill: some View {
-        VStack(spacing: searchReveal > 0.01 ? 10 : 0) {
-            searchField
-                // Grows out of the top edge as you pull, rather than appearing.
-                .frame(height: 40 * searchReveal)
-                .opacity(Double(min(1, searchReveal * 1.6)))
-                .scaleEffect(x: 0.94 + 0.06 * searchReveal, y: 1, anchor: .top)
-                .clipped()
-                .allowsHitTesting(searchReveal > 0.9)
+        VStack(spacing: 10) {
+            headerTopRow
 
             // Hidden while searching: the timeline indexes the full list, and a
             // search result set makes it point at rows that aren't there.
