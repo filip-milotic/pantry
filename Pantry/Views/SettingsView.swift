@@ -10,7 +10,6 @@ struct SettingsView: View {
     @AppStorage("reminderDaysBefore") private var reminderDaysBefore = 3
     @AppStorage("reminderHour") private var reminderHour = 9
     @AppStorage("reminderMinute") private var reminderMinute = 0
-    @AppStorage("recipeSourceAll") private var recipeSourceAll = true
     @AppStorage("aiTier") private var aiTierRaw = "localDB"
     /// Mirrors the keychain rather than UserDefaults, so the key never sits in
     /// plain preferences. Kept as view state so the row still re-renders on
@@ -39,7 +38,6 @@ struct SettingsView: View {
                     displaySection
                     categoriesSection
                     notificationsSection
-                    recipeSourceSection
                     aiSection
                     iCloudSection
                 }
@@ -249,32 +247,6 @@ struct SettingsView: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 14)
-    }
-
-    // MARK: - Recipe source
-
-    private var recipeSourceSection: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            SSettingsHeader(S.recipeSourceHeader)
-
-            SCard {
-                radioRow(
-                    title: S.recipeSourceExpiring,
-                    subtitle: S.recipeSourceExpiringSub,
-                    selected: !recipeSourceAll
-                ) { recipeSourceAll = false }
-
-                Divider().padding(.leading, 16)
-
-                radioRow(
-                    title: S.recipeSourceAll,
-                    subtitle: S.recipeSourceAllSub,
-                    selected: recipeSourceAll
-                ) { recipeSourceAll = true }
-            }
-
-            SFooter(S.recipeSourceFooter)
-        }
     }
 
     // MARK: - AI engine

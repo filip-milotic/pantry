@@ -371,12 +371,14 @@ enum S {
 
     static var aiSettingsHeader:        String { isSv ? "AI & Recept"                            : "AI & Recipes" }
     static var aiSettingsFooter:        String { isSv ? "Välj hur receptförslag ska genereras. Apple Intelligence körs lokalt på enheten. En extern API-nyckel skickar data till en molntjänst." : "Choose how recipe suggestions are generated. Apple Intelligence runs on-device. An API key sends data to a cloud service." }
-    static var recipeSourceHeader:      String { isSv ? "Ingredienser för recept"                : "Recipe ingredients" }
-    static var recipeSourceFooter:      String { isSv ? "Välj om recepten ska baseras på bara varor som snart går ut eller på hela skafferiet." : "Choose whether recipes should use only soon-to-expire items or your whole pantry." }
-    static var recipeSourceExpiring:    String { isSv ? "Bara varor som snart går ut"            : "Soon expiring only" }
-    static var recipeSourceAll:         String { isSv ? "Hela skafferiet"                        : "Whole pantry" }
-    static var recipeSourceExpiringSub: String { isSv ? "Fokuserar på att minska matsvinn"       : "Focus on reducing food waste" }
-    static var recipeSourceAllSub:      String { isSv ? "Använder alla tillgängliga varor"       : "Use all available pantry items" }
+    static var difficultyEasy:          String { isSv ? "Enkel"                                  : "Easy" }
+    static var difficultyMedium:        String { isSv ? "Medel"                                  : "Medium" }
+    static var difficultyAdvanced:      String { isSv ? "Avancerad"                              : "Advanced" }
+    static var recipeFileMissing:       String { isSv ? "Receptfilen saknas i appen."            : "The recipe file is missing from the app." }
+    static func recipeDecodeFailed(_ detail: String) -> String {
+        isSv ? "Kunde inte läsa recept: \(detail)" : "Couldn't read recipes: \(detail)"
+    }
+    static var apiKeyMissingMessage:    String { isSv ? "Ingen API-nyckel har sparats."          : "No API key has been saved." }
     static var aiTierLocalDB:           String { isSv ? "Lokal databas"                          : "Local Database" }
     static var aiTierLocalDBSub:        String { isSv ? "Inbyggda recept, fungerar offline, ingen AI" : "Built-in recipes, works offline, no AI" }
     static var aiTierApple:             String { isSv ? "Apple Intelligence"                      : "Apple Intelligence" }
