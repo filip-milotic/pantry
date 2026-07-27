@@ -61,4 +61,74 @@ struct FoundationModelsInference {
         let session = LanguageModelSession()
         return try await session.respond(to: prompt).content
     }
+
+    // MARK: - Recipes
+
+    static let recipeInstructions = """
+    You suggest home cooking based on what someone already has. Given a list of \
+    ingredients in their fridge, propose realistic everyday dishes that use as \
+    many of them as possible, prioritising the ones marked as expiring soonest.
+
+    Prefer simple dishes with few extra ingredients. Do not invent exotic \
+    components. Never suggest anything unsafe to eat.
+    """
+
+    func generateRecipes(
+        fromIngredients ingredients: [String],
+        prompt: String?,
+        language: String
+    ) async throws -> GeneratedRecipesOutput {
+        let session = LanguageModelSession(instructions: Self.recipeInstructions)
+        var request = "Answer in \(language).\n\nIngredients available:\n\(ingredients.joined(separator: ", "))"
+        if let prompt, !prompt.isEmpty {
+            request += "\n\nThe cook also asked for: \(prompt)"
+        }
+        return try await session.respond(to: request, generating: GeneratedRecipesOutput.self).content
+    }
+
+    func generateSteps(
+        forRecipeNamed name: String,
+        ingredients: [String],
+        language: String
+    ) async throws -> [String] {
+        let session = LanguageModelSession(instructions: Self.recipeInstructions)
+        let request = """
+        Answer in \(language).
+
+        Write the cooking steps for "\(name)", using: \(ingredients.joined(separator: ", ")).
+        """
+        return try await session.respond(to: request, generating: GeneratedStepsOutput.self).content.steps
+    }
+}
+
+// MARK: - Recipe generation output
+
+@Generable
+struct GeneratedRecipesOutput {
+    @Guide(description: "Between two and four recipes that use the listed ingredients.")
+    var recipes: [GeneratedRecipeOutput]
+}
+
+@Generable
+struct GeneratedRecipeOutput {
+    @Guide(description: "The dish name, in the requested language.")
+    var name: String
+
+    @Guide(description: "Two sentences describing the dish, in the requested language.")
+    var blurb: String
+
+    @Guide(description: "Every ingredient needed, as everyday singular words in the requested language.")
+    var ingredients: [String]
+
+    @Guide(description: "Numbered cooking steps, one sentence each, in the requested language.")
+    var steps: [String]
+
+    @Guide(description: "Total cooking time in minutes.")
+    var cookingTime: Int
+}
+
+@Generable
+struct GeneratedStepsOutput {
+    @Guide(description: "Numbered cooking steps, one sentence each, in the requested language.")
+    var steps: [String]
 }
