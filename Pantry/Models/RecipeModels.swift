@@ -60,7 +60,7 @@ struct Recipe: Codable, Identifiable, Hashable {
     var isGenerated: Bool = false
 
     enum CodingKeys: String, CodingKey {
-        case id, name, ingredients, steps, cookingTime, difficulty
+        case id, name, ingredients, steps, cookingTime, difficulty, isGenerated
         case blurb = "description"
     }
 
@@ -93,7 +93,9 @@ struct Recipe: Codable, Identifiable, Hashable {
         steps = (try? c.decode(LocalizedSteps.self, forKey: .steps)) ?? .empty
         cookingTime = try c.decode(Int.self, forKey: .cookingTime)
         difficulty = (try? c.decode(RecipeDifficulty.self, forKey: .difficulty)) ?? .easy
-        isGenerated = false
+        // Absent in the bundled file, present in the suggestion cache — so a
+        // generated recipe still reads as generated after a relaunch.
+        isGenerated = (try? c.decode(Bool.self, forKey: .isGenerated)) ?? false
     }
 }
 
