@@ -1,5 +1,39 @@
 import SwiftUI
 
+// MARK: - Shared reveal vocabulary
+
+/// One definition of how content arrives, so the header, the timeline bars and
+/// the stat cards are visibly the same gesture rather than three lookalikes.
+enum PantryReveal {
+    static let spring = Animation.spring(response: 0.36, dampingFraction: 0.62)
+    static let reduced = Animation.easeOut(duration: 0.2)
+    /// Gap between staggered siblings.
+    static let step = 0.035
+
+    /// Process-scoped: the cascade plays once per cold launch, not on every tab
+    /// switch. Persisting it would mean seeing it once, ever.
+    static var hasPlayedThisSession = false
+
+    static func animation(reduceMotion: Bool) -> Animation {
+        reduceMotion ? reduced : spring
+    }
+}
+
+/// One stage of the entrance: a short rise and fade. Deliberately small — the
+/// cascade should read as content settling, not as an effect.
+struct RevealStage: ViewModifier {
+    let isRevealed: Bool
+    let delay: Double
+    let reduceMotion: Bool
+
+    func body(content: Content) -> some View {
+        content
+            .opacity(isRevealed ? 1 : 0)
+            .offset(y: isRevealed ? 0 : 8)
+            .animation(PantryReveal.animation(reduceMotion: reduceMotion).delay(delay), value: isRevealed)
+    }
+}
+
 // MARK: - Model
 
 /// One column of the timeline: a single day, or the trailing catch-all.
@@ -67,8 +101,15 @@ enum ExpiryTimelineModel {
 /// list is sorted by expiry, picking a day scrolls to it.
 struct ExpiryTimeline: View {
     let items: [PantryItem]
+    /// Driven by HomeView, so the bars are one stage of a single cascade rather
+    /// than an animation with its own opinion about timing.
+    var isRevealed: Bool = true
+    /// Where this stage sits in that cascade.
+    var baseDelay: Double = 0
     /// Nil clears the selection; a date asks the list to scroll there.
     var onSelectDay: (Date?) -> Void
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State private var focusedID: Int?
 
@@ -91,6 +132,8 @@ struct ExpiryTimeline: View {
                     .foregroundStyle(focusedID == nil ? Color.pantryTextMuted : Color.pantryAccent)
                     .lineLimit(1)
                     .animation(.easeOut(duration: 0.15), value: focusedID)
+                    .opacity(isRevealed ? 1 : 0)
+                    .animation(.easeOut(duration: 0.25).delay(sequenceDuration), value: isRevealed)
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(S.timelineAccessibility)
@@ -130,6 +173,9 @@ struct ExpiryTimeline: View {
                                 .strokeBorder(Color.pantryAccent, lineWidth: 2)
                         }
                     }
+                    // Staggered by position, not by n-th populated bar, so empty
+                    // days become pauses and the rhythm carries the distribution.
+                    .animation(revealAnimation.delay(revealDelay(for: bucket)), value: isRevealed)
             }
         }
         .animation(.easeOut(duration: 0.15), value: focusedID)
@@ -143,14 +189,16 @@ struct ExpiryTimeline: View {
 
             ForEach(buckets.filter { $0.count > 0 }) { bucket in
                 Circle()
-                    .fill(bucket.status.color)
+                    .fill(isRevealed ? bucket.status.color : Color.primary.opacity(0.10))
                     .frame(width: 11, height: 11)
                     .overlay {
                         if focusedID == bucket.id {
                             Circle().strokeBorder(Color.pantryAccent, lineWidth: 2)
                         }
                     }
+                    .scaleEffect(isRevealed ? 1 : 0.35)
                     .offset(x: xPosition(for: bucket, width: width))
+                    .animation(revealAnimation.delay(revealDelay(for: bucket)), value: isRevealed)
             }
         }
         .frame(height: 12)
@@ -163,16 +211,36 @@ struct ExpiryTimeline: View {
     }
 
     private func height(for bucket: ExpiryBucket) -> CGFloat {
-        guard bucket.count > 0 else { return 5 }
+        // Before the reveal every bar sits at the empty height, so the populated
+        // ones visibly grow out of a flat grey row.
+        guard bucket.count > 0, isRevealed else { return 5 }
         let ratio = CGFloat(bucket.count) / CGFloat(maxCount)
         return 11 + (trackHeight - 11) * ratio
     }
 
     private func fill(for bucket: ExpiryBucket) -> Color {
-        guard bucket.count > 0 else { return Color.primary.opacity(0.10) }
+        guard bucket.count > 0, isRevealed else { return Color.primary.opacity(0.10) }
         // Same red / amber / green scale the item cards use, so the encoding is
         // already learned by the time anyone looks here.
         return bucket.status.color.opacity(focusedID == nil || focusedID == bucket.id ? 1 : 0.45)
+    }
+
+    // MARK: Reveal
+
+    private var revealAnimation: Animation {
+        PantryReveal.animation(reduceMotion: reduceMotion)
+    }
+
+    /// Empty buckets have nothing to grow, so they don't consume a beat.
+    private func revealDelay(for bucket: ExpiryBucket) -> Double {
+        guard !reduceMotion, bucket.count > 0 else { return 0 }
+        return baseDelay + Double(bucket.id) * PantryReveal.step
+    }
+
+    private var sequenceDuration: Double {
+        guard !reduceMotion else { return 0 }
+        let last = buckets.last(where: { $0.count > 0 })?.id ?? 0
+        return baseDelay + Double(last) * PantryReveal.step + 0.2
     }
 
     // MARK: Scrub

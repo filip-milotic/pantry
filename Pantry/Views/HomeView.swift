@@ -18,13 +18,11 @@ struct HomeView: View {
 
     @AppStorage(PantryShared.dateModePreferenceKey, store: PantryShared.sharedDefaults)
     private var dateModeRaw = DateModePreference.estimatedDaysLeft.rawValue
-    @AppStorage("hasPlayedLaunchAnimation") private var hasPlayedLaunchAnimation = false
+    /// Drives the whole entrance cascade — header, timeline bars, stat cards.
+    @State private var isRevealed = false
 
     @State private var activeFilter: ItemFilter = .total
     @State private var sortOption: SortOption = .daysLeft
-    @State private var showLaunchOverlay = true
-    @State private var launchContentVisible = false
-    @State private var launchIsExiting = false
     @State private var searchText = ""
     @State private var showTriageFlow = false
     @State private var triageInitialCount = 0
@@ -32,6 +30,7 @@ struct HomeView: View {
     @State private var isImportingReceipt = false
     /// Set by the timeline; consumed by the list's ScrollViewReader.
     @State private var scrollRequest: Date?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     // Shopping list
     @State private var toast: ToastContent?
@@ -137,7 +136,8 @@ struct HomeView: View {
             // Hidden while searching: the timeline indexes the full list, and a
             // search result set makes it point at rows that aren't there.
             if searchText.isEmpty {
-                ExpiryTimeline(items: items) { date in
+                // Second stage of the cascade, after the pill has settled.
+                ExpiryTimeline(items: items, isRevealed: isRevealed, baseDelay: 0.10) { date in
                     scrollRequest = date
                 }
             }
@@ -158,6 +158,10 @@ struct HomeView: View {
         .padding(.horizontal, 16)
         .padding(.top, 8)
         .padding(.bottom, 4)
+        // First stage: the pill drops the last few points into place.
+        .opacity(isRevealed ? 1 : 0)
+        .offset(y: isRevealed ? 0 : -10)
+        .animation(PantryReveal.animation(reduceMotion: reduceMotion), value: isRevealed)
     }
 
     private var widgetRefreshKey: String {
@@ -181,10 +185,6 @@ struct HomeView: View {
                 floatingHeaderPill
                     .background(Color.pantryBgGroup)
             }
-            .scaleEffect(showLaunchOverlay ? 0.985 : 1)
-            .blur(radius: showLaunchOverlay ? 8 : 0)
-            .opacity(showLaunchOverlay ? 0.94 : 1)
-            .animation(.easeOut(duration: 0.28), value: showLaunchOverlay)
             .toolbar(.hidden, for: .navigationBar)
             // A PDF shared in from Kivra lands in the app group; pick it up on
             // return so the triage banner appears without any extra step.
@@ -218,22 +218,7 @@ struct HomeView: View {
             .task(id: widgetRefreshKey) {
                 PantryShared.reloadWidgets()
             }
-            .overlay {
-                if showLaunchOverlay {
-                    LaunchOverlayView(
-                        isContentVisible: launchContentVisible,
-                        isExiting: launchIsExiting
-                    )
-                    .transition(.opacity.combined(with: .scale(scale: 1.02)))
-                    .zIndex(1)
-                }
-            }
-            .onAppear {
-                if hasPlayedLaunchAnimation { showLaunchOverlay = false }
-            }
-            .task {
-                playLaunchAnimationIfNeeded()
-            }
+            .task { beginRevealIfNeeded() }
         }
         .toolbar(.hidden, for: .tabBar)
     }
@@ -271,7 +256,7 @@ struct HomeView: View {
     private var listBody: some View {
         List {
             Section {
-                StatsRow(items: items, activeFilter: $activeFilter)
+                StatsRow(items: items, activeFilter: $activeFilter, isRevealed: isRevealed)
                     .listRowInsets(EdgeInsets())
                     .listRowBackground(Color.clear)
                     .listRowSeparator(.hidden)
@@ -546,31 +531,23 @@ struct HomeView: View {
         toast = ToastContent(message: S.addedToList(list.name), actionTitle: nil, undoTitle: nil)
     }
 
-    private func playLaunchAnimationIfNeeded() {
-        guard showLaunchOverlay, !hasPlayedLaunchAnimation else {
-            showLaunchOverlay = false
+    /// Replaces the old full-screen splash. Nothing covers or blurs the UI — the
+    /// content simply arrives in order, in the same spring the timeline bars use,
+    /// so the screen and its bars read as one gesture.
+    ///
+    /// Header, then bars, then stat cards. All horizontal staggers run left to
+    /// right, matching the timeline's direction of travel.
+    private func beginRevealIfNeeded() {
+        guard !isRevealed else { return }
+        guard !PantryReveal.hasPlayedThisSession else {
+            // Seen already this launch: land on the final state with no replay.
+            var transaction = Transaction()
+            transaction.disablesAnimations = true
+            withTransaction(transaction) { isRevealed = true }
             return
         }
-
-        withAnimation(.spring(response: 0.42, dampingFraction: 0.8)) {
-            launchContentVisible = true
-        }
-
-        Task {
-            try? await Task.sleep(for: .milliseconds(520))
-            await MainActor.run {
-                withAnimation(.easeInOut(duration: 0.22)) {
-                    launchIsExiting = true
-                }
-            }
-            try? await Task.sleep(for: .milliseconds(140))
-            await MainActor.run {
-                withAnimation(.easeOut(duration: 0.18)) {
-                    showLaunchOverlay = false
-                }
-                hasPlayedLaunchAnimation = true
-            }
-        }
+        PantryReveal.hasPlayedThisSession = true
+        isRevealed = true   // each stage carries its own delay
     }
 }
 
@@ -746,6 +723,18 @@ private enum SortOption: CaseIterable {
 private struct StatsRow: View {
     let items: [PantryItem]
     @Binding var activeFilter: ItemFilter
+    /// Third stage of the entrance cascade.
+    var isRevealed: Bool = true
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    /// Left to right, matching the timeline's direction of travel.
+    private let baseDelay = 0.22
+
+    private func stageDelay(_ index: Int) -> Double {
+        guard !reduceMotion else { return 0 }
+        return baseDelay + Double(index) * 0.05
+    }
 
     private var expiredCount: Int { items.filter { $0.daysUntilExpiry < 0 && !$0.expiryDateUnknown }.count }
     private var urgentCount:  Int { items.filter { $0.daysUntilExpiry >= 0 && $0.daysUntilExpiry <= 7 && !$0.expiryDateUnknown }.count }
@@ -757,14 +746,19 @@ private struct StatsRow: View {
                 UISelectionFeedbackGenerator().selectionChanged()
                 withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) { activeFilter = .total }
             }
+            .modifier(RevealStage(isRevealed: isRevealed, delay: stageDelay(0), reduceMotion: reduceMotion))
+
             StatCard(value: expiredCount + urgentCount, label: S.urgent, color: expiredCount > 0 ? .pantryExpired : .pantryExpiring, isSelected: activeFilter == .urgent) {
                 UISelectionFeedbackGenerator().selectionChanged()
                 withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) { activeFilter = .urgent }
             }
+            .modifier(RevealStage(isRevealed: isRevealed, delay: stageDelay(1), reduceMotion: reduceMotion))
+
             StatCard(value: freshCount, label: S.fresh, color: .pantryFresh, isSelected: activeFilter == .fresh) {
                 UISelectionFeedbackGenerator().selectionChanged()
                 withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) { activeFilter = .fresh }
             }
+            .modifier(RevealStage(isRevealed: isRevealed, delay: stageDelay(2), reduceMotion: reduceMotion))
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
@@ -811,80 +805,6 @@ private struct StatCard: View {
 
 // MARK: - Launch Overlay
 
-private struct LaunchOverlayView: View {
-    let isContentVisible: Bool
-    let isExiting: Bool
-
-    var body: some View {
-        ZStack {
-            Color.pantryBg
-                .overlay {
-                    LinearGradient(
-                        colors: [
-                            Color.pantryAccent.opacity(0.10),
-                            Color.clear,
-                            Color.pantryAccentSoft.opacity(0.06)
-                        ],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    )
-                }
-                .overlay {
-                    Circle()
-                        .fill(Color.pantryAccentSoft.opacity(0.16))
-                        .frame(width: 220, height: 220)
-                        .blur(radius: 40)
-                        .offset(y: isContentVisible ? -6 : 8)
-                        .scaleEffect(isExiting ? 1.35 : (isContentVisible ? 1 : 0.72))
-                        .opacity(isExiting ? 0 : 1)
-                }
-                .ignoresSafeArea()
-
-            VStack(spacing: 16) {
-                ZStack {
-                    RoundedRectangle(cornerRadius: 34, style: .continuous)
-                        .fill(Color.pantrySurface.opacity(0.92))
-                        .frame(width: 108, height: 108)
-                        .shadow(color: Color(UIColor(white: 0.08, alpha: 1)).opacity(0.08), radius: 24, y: 10)
-
-                    RoundedRectangle(cornerRadius: 28, style: .continuous)
-                        .fill(
-                            LinearGradient(
-                                colors: [Color.pantryAccent.opacity(0.18), Color.pantryAccentSoft.opacity(0.10)],
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
-                            )
-                        )
-                        .frame(width: 88, height: 88)
-                        .overlay {
-                            RoundedRectangle(cornerRadius: 28, style: .continuous)
-                                .stroke(Color.pantrySep, lineWidth: 1)
-                        }
-
-                    Image(systemName: "basket.fill")
-                        .font(.system(size: 34, weight: .semibold))
-                        .foregroundStyle(Color.pantryAccent)
-                }
-                .scaleEffect(isExiting ? 0.9 : (isContentVisible ? 1 : 0.78))
-                .opacity(isExiting ? 0 : 1)
-                .rotationEffect(.degrees(isContentVisible ? 0 : -8))
-
-                VStack(spacing: 4) {
-                    Text(S.pantry)
-                        .font(.system(size: 28, weight: .bold))
-                        .foregroundStyle(Color.pantryText)
-                    Text(S.expiryTracking)
-                        .font(.system(size: 15, weight: .regular))
-                        .foregroundStyle(Color.pantryTextMuted)
-                }
-                .opacity(isExiting ? 0 : (isContentVisible ? 1 : 0))
-                .blur(radius: isContentVisible ? 0 : 6)
-                .offset(y: isExiting ? -10 : (isContentVisible ? 0 : 10))
-            }
-            .scaleEffect(isExiting ? 0.96 : 1)
-        }
-    }
-}
 
 // MARK: - Banners
 
