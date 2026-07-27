@@ -59,6 +59,7 @@
 		EE00001E00000000000000AE /* ScanFlowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE00000100000000000000AE /* ScanFlowView.swift */; };
 		EE00002000000000000000B0 /* CloudSharingController.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE00000100000000000000B0 /* CloudSharingController.swift */; };
 		CC00000100000000000000A1 /* CleanupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC00000100000000000000A0 /* CleanupView.swift */; };
+		CC00000600000000000000F1 /* ExpiryTimeline.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC00000600000000000000F0 /* ExpiryTimeline.swift */; };
 		CC00000400000000000000E1 /* PantryToast.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC00000400000000000000E0 /* PantryToast.swift */; };
 		CC00000400000000000000D1 /* ShoppingList.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC00000400000000000000D0 /* ShoppingList.swift */; };
 		CC00000300000000000000C1 /* BottomBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC00000300000000000000C0 /* BottomBar.swift */; };
@@ -148,6 +149,7 @@
 		EE00000100000000000000AE /* ScanFlowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScanFlowView.swift; sourceTree = "<group>"; };
 		EE00000100000000000000B0 /* CloudSharingController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudSharingController.swift; sourceTree = "<group>"; };
 		CC00000100000000000000A0 /* CleanupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CleanupView.swift; sourceTree = "<group>"; };
+		CC00000600000000000000F0 /* ExpiryTimeline.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExpiryTimeline.swift; sourceTree = "<group>"; };
 		CC00000400000000000000E0 /* PantryToast.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PantryToast.swift; sourceTree = "<group>"; };
 		CC00000400000000000000D0 /* ShoppingList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShoppingList.swift; sourceTree = "<group>"; };
 		CC00000300000000000000C0 /* BottomBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BottomBar.swift; sourceTree = "<group>"; };
@@ -297,6 +299,7 @@
 				EE00000100000000000000AE /* ScanFlowView.swift */,
 				EE00000100000000000000B0 /* CloudSharingController.swift */,
 				CC00000100000000000000A0 /* CleanupView.swift */,
+				CC00000600000000000000F0 /* ExpiryTimeline.swift */,
 				CC00000400000000000000E0 /* PantryToast.swift */,
 				CC00000300000000000000C0 /* BottomBar.swift */,
 				CC00000200000000000000B0 /* ReceiptImportViews.swift */,
@@ -514,6 +517,7 @@
 				EE00001E00000000000000AE /* ScanFlowView.swift in Sources */,
 				EE00002000000000000000B0 /* CloudSharingController.swift in Sources */,
 				CC00000100000000000000A1 /* CleanupView.swift in Sources */,
+				CC00000600000000000000F1 /* ExpiryTimeline.swift in Sources */,
 				CC00000400000000000000E1 /* PantryToast.swift in Sources */,
 				CC00000400000000000000D1 /* ShoppingList.swift in Sources */,
 				CC00000300000000000000C1 /* BottomBar.swift in Sources */,

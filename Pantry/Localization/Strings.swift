@@ -197,6 +197,24 @@ enum S {
     // MARK: – Settings
     static var settingsTitle:       String { isSv ? "Inställningar"                 : "Settings" }
 
+    // MARK: – Expiry timeline
+    static func timelineSummary(_ n: Int) -> String {
+        isSv ? "\(n) \(n == 1 ? "vara" : "varor") de närmaste två veckorna"
+             : "\(n) \(n == 1 ? "item" : "items") over the next 2 weeks"
+    }
+    static func timelineBusiest(_ weekday: String) -> String {
+        isSv ? "mest \(weekday)" : "busiest \(weekday)"
+    }
+    static func timelineLaterBucket(_ n: Int) -> String {
+        isSv ? "Senare · \(n) \(n == 1 ? "vara" : "varor")" : "Later · \(n) \(n == 1 ? "item" : "items")"
+    }
+    static func timelineEmptyDay(_ day: String) -> String {
+        isSv ? "\(day) · inget" : "\(day) · nothing"
+    }
+    static var timelineAccessibility: String {
+        isSv ? "Tidslinje för bäst före-datum" : "Expiry timeline"
+    }
+
     // MARK: – Shopping lists
     static var shoppingListDefaultName: String { isSv ? "Inköpslista"              : "Shopping list" }
     static var shoppingListsEmpty:      String { isSv ? "Listan är tom"            : "This list is empty" }

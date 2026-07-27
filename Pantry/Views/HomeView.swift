@@ -30,6 +30,8 @@ struct HomeView: View {
     @State private var triageInitialCount = 0
     @Environment(\.scenePhase) private var scenePhase
     @State private var isImportingReceipt = false
+    /// Set by the timeline; consumed by the list's ScrollViewReader.
+    @State private var scrollRequest: Date?
 
     // Shopping list
     @State private var toast: ToastContent?
@@ -131,6 +133,14 @@ struct HomeView: View {
             .padding(.horizontal, 10)
             .padding(.vertical, 9)
             .background(Color.primary.opacity(0.06), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+
+            // Hidden while searching: the timeline indexes the full list, and a
+            // search result set makes it point at rows that aren't there.
+            if searchText.isEmpty {
+                ExpiryTimeline(items: items) { date in
+                    scrollRequest = date
+                }
+            }
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
@@ -231,6 +241,34 @@ struct HomeView: View {
     // MARK: - Main list
 
     private var mainList: some View {
+        ScrollViewReader { proxy in
+            listBody
+                .onChange(of: scrollRequest) { _, request in
+                    guard let request, let target = firstItem(expiringOn: request) else {
+                        scrollRequest = nil
+                        return
+                    }
+                    withAnimation(.easeInOut(duration: 0.35)) {
+                        proxy.scrollTo(target.id, anchor: .top)
+                    }
+                    scrollRequest = nil
+                }
+        }
+    }
+
+    /// The first visible row on that day, so a timeline tap has somewhere to land.
+    private func firstItem(expiringOn day: Date) -> PantryItem? {
+        let calendar = Calendar.current
+        return displayedItems.first {
+            calendar.isDate($0.expiryDate, inSameDayAs: day)
+        }
+        // Nothing on that exact day: settle on the next one that does exist.
+        ?? displayedItems.first {
+            calendar.startOfDay(for: $0.expiryDate) >= calendar.startOfDay(for: day)
+        }
+    }
+
+    private var listBody: some View {
         List {
             Section {
                 StatsRow(items: items, activeFilter: $activeFilter)
