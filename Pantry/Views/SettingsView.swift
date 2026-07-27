@@ -12,7 +12,10 @@ struct SettingsView: View {
     @AppStorage("reminderMinute") private var reminderMinute = 0
     @AppStorage("recipeSourceAll") private var recipeSourceAll = true
     @AppStorage("aiTier") private var aiTierRaw = "localDB"
-    @AppStorage("apiKey") private var savedAPIKey = ""
+    /// Mirrors the keychain rather than UserDefaults, so the key never sits in
+    /// plain preferences. Kept as view state so the row still re-renders on
+    /// save and remove.
+    @State private var savedAPIKey = AICredentials.apiKey
 
     @Environment(\.modelContext) private var modelContext
 
@@ -625,7 +628,10 @@ struct SettingsView: View {
                         RoundedRectangle(cornerRadius: 10, style: .continuous)
                             .strokeBorder(Color.pantrySep, lineWidth: 0.75)
                     }
-                Button(S.apiKeySave) { savedAPIKey = apiKeyInput }
+                Button(S.apiKeySave) {
+                    AICredentials.store(apiKeyInput)
+                    savedAPIKey = apiKeyInput
+                }
                     .buttonStyle(.plain)
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(apiKeyInput.isEmpty ? Color.pantryTextMuted : Color.pantryAccent)
@@ -643,6 +649,7 @@ struct SettingsView: View {
                     .foregroundStyle(.green)
                 Spacer()
                 Button(S.apiKeyRemove) {
+                    AICredentials.clear()
                     savedAPIKey = ""
                     apiKeyInput = ""
                 }

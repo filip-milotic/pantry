@@ -6,6 +6,7 @@ struct PantryApp: App {
     let container: ModelContainer
 
     init() {
+        AICredentials.migrateFromDefaultsIfNeeded()
         container = PantryShared.makeModelContainer()
     }
 

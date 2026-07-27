@@ -34,9 +34,7 @@ struct AIExtractionService {
         UserDefaults.standard.string(forKey: "aiTier") ?? "localDB"
     }
 
-    private var apiKey: String {
-        UserDefaults.standard.string(forKey: "apiKey") ?? ""
-    }
+    private var apiKey: String { AICredentials.apiKey }
 
     // MARK: - Entry points
 
