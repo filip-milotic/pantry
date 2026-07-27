@@ -1,385 +1,2211 @@
 [
   {
     "id": "11111111-0001-0000-0000-000000000000",
-    "name": "Jordgubbssmoothie",
-    "ingredients": ["jordgubbar", "mjölk", "banan"],
-    "description": "Fräsch smoothie med söta jordgubbar, mjölk och banan. Perfekt som frukost eller mellanmål.",
+    "name": {
+      "sv": "Jordgubbssmoothie",
+      "en": "Strawberry smoothie"
+    },
+    "description": {
+      "sv": "Fräsch smoothie med söta jordgubbar, mjölk och banan. Perfekt som frukost eller mellanmål.",
+      "en": "A fresh smoothie of sweet strawberries, milk and banana. Perfect for breakfast or a snack."
+    },
+    "ingredients": [
+      {
+        "sv": "jordgubbar",
+        "en": "strawberries"
+      },
+      {
+        "sv": "mjölk",
+        "en": "milk"
+      },
+      {
+        "sv": "banan",
+        "en": "banana"
+      }
+    ],
+    "steps": {
+      "sv": [
+        "Skölj jordgubbarna och ta bort blasten.",
+        "Skala bananen och bryt den i bitar.",
+        "Mixa allt med mjölken tills det är helt slätt.",
+        "Smaka av och servera genast i höga glas."
+      ],
+      "en": [
+        "Rinse the strawberries and remove the hulls.",
+        "Peel the banana and break it into pieces.",
+        "Blend everything with the milk until completely smooth.",
+        "Taste, then serve straight away in tall glasses."
+      ]
+    },
     "cookingTime": 5,
     "difficulty": "Enkel"
   },
   {
     "id": "11111111-0002-0000-0000-000000000000",
-    "name": "Hallonsorbet",
-    "ingredients": ["hallon", "socker", "citronjuice"],
-    "description": "Syrlig och frisk sorbet av färska hallon. Frys in ett par timmar och servera som en lätt dessert.",
+    "name": {
+      "sv": "Hallonsorbet",
+      "en": "Raspberry sorbet"
+    },
+    "description": {
+      "sv": "Syrlig och frisk sorbet av färska hallon. Frys in ett par timmar och servera som en lätt dessert.",
+      "en": "A sharp, refreshing sorbet of fresh raspberries. Freeze for a couple of hours and serve as a light dessert."
+    },
+    "ingredients": [
+      {
+        "sv": "hallon",
+        "en": "raspberries"
+      },
+      {
+        "sv": "socker",
+        "en": "sugar"
+      },
+      {
+        "sv": "citronjuice",
+        "en": "lemon juice"
+      }
+    ],
+    "steps": {
+      "sv": [
+        "Koka upp socker med en deciliter vatten och låt sockerlagen svalna.",
+        "Mixa hallonen släta och pressa dem genom en sil för att få bort kärnorna.",
+        "Blanda hallonpurén med sockerlagen och citronjuicen.",
+        "Frys in i två timmar och rör om med en gaffel var halvtimme.",
+        "Servera när sorbeten är fast men fortfarande krämig."
+      ],
+      "en": [
+        "Bring the sugar to the boil with 100 ml water and let the syrup cool.",
+        "Blend the raspberries smooth and push them through a sieve to remove the seeds.",
+        "Mix the raspberry purée with the syrup and the lemon juice.",
+        "Freeze for two hours, stirring with a fork every half hour.",
+        "Serve once the sorbet is firm but still creamy."
+      ]
+    },
     "cookingTime": 15,
     "difficulty": "Enkel"
   },
   {
     "id": "11111111-0003-0000-0000-000000000000",
-    "name": "Blåbärspannkakor",
-    "ingredients": ["blåbär", "mjölk", "ägg", "vetemjöl"],
-    "description": "Fluffiga pannkakor fyllda med blåbär som spricker när man biter i dem. Servera med lönnsirap.",
+    "name": {
+      "sv": "Blåbärspannkakor",
+      "en": "Blueberry pancakes"
+    },
+    "description": {
+      "sv": "Fluffiga pannkakor fyllda med blåbär som spricker när man biter i dem. Servera med lönnsirap.",
+      "en": "Fluffy pancakes studded with blueberries that burst as you bite in. Serve with maple syrup."
+    },
+    "ingredients": [
+      {
+        "sv": "blåbär",
+        "en": "blueberries"
+      },
+      {
+        "sv": "mjölk",
+        "en": "milk"
+      },
+      {
+        "sv": "ägg",
+        "en": "eggs"
+      },
+      {
+        "sv": "vetemjöl",
+        "en": "plain flour"
+      }
+    ],
+    "steps": {
+      "sv": [
+        "Vispa ihop mjöl, mjölk och ägg till en slät smet och låt den svälla i tio minuter.",
+        "Vänd försiktigt ner blåbären i smeten.",
+        "Hetta upp en stekpanna på medelvärme och smöra den lätt.",
+        "Grädda pannkakorna cirka två minuter per sida tills de är gyllene.",
+        "Servera direkt med lönnsirap."
+      ],
+      "en": [
+        "Whisk the flour, milk and eggs into a smooth batter and let it rest for ten minutes.",
+        "Fold the blueberries gently through the batter.",
+        "Heat a frying pan over medium heat and butter it lightly.",
+        "Fry the pancakes for about two minutes per side, until golden.",
+        "Serve straight away with maple syrup."
+      ]
+    },
     "cookingTime": 20,
     "difficulty": "Enkel"
   },
   {
     "id": "11111111-0004-0000-0000-000000000000",
-    "name": "Bärpaj",
-    "ingredients": ["hallon", "blåbär", "socker", "smör"],
-    "description": "Syrlig sommarpaj med blandade bär och knaprig smörpajdeg. Servera varm med vaniljglass.",
+    "name": {
+      "sv": "Bärpaj",
+      "en": "Berry pie"
+    },
+    "description": {
+      "sv": "Syrlig sommarpaj med blandade bär och knaprig smörpajdeg. Servera varm med vaniljglass.",
+      "en": "A tart summer pie of mixed berries under a crisp buttery crust. Serve warm with vanilla ice cream."
+    },
+    "ingredients": [
+      {
+        "sv": "hallon",
+        "en": "raspberries"
+      },
+      {
+        "sv": "blåbär",
+        "en": "blueberries"
+      },
+      {
+        "sv": "socker",
+        "en": "sugar"
+      },
+      {
+        "sv": "smör",
+        "en": "butter"
+      }
+    ],
+    "steps": {
+      "sv": [
+        "Sätt ugnen på 200 grader.",
+        "Nyp ihop smör, mjöl och hälften av sockret till en smulig deg.",
+        "Blanda bären med resten av sockret och lägg dem i en smord pajform.",
+        "Strö smuldegen jämnt över bären.",
+        "Grädda i mitten av ugnen i 30 minuter tills ytan är gyllenbrun.",
+        "Låt svalna något och servera med vaniljglass."
+      ],
+      "en": [
+        "Heat the oven to 200°C.",
+        "Rub the butter, flour and half the sugar together into a crumbly dough.",
+        "Toss the berries with the remaining sugar and tip them into a buttered pie dish.",
+        "Scatter the crumble evenly over the berries.",
+        "Bake in the middle of the oven for 30 minutes, until golden brown.",
+        "Let it cool slightly and serve with vanilla ice cream."
+      ]
+    },
     "cookingTime": 45,
     "difficulty": "Medel"
   },
   {
     "id": "11111111-0005-0000-0000-000000000000",
-    "name": "Frukostyoghurt med bär",
-    "ingredients": ["jordgubbar", "yoghurt", "honung"],
-    "description": "Enkel och nyttig frukost med yoghurt och färska jordgubbar. Ringla över lite honung och toppa med granola.",
+    "name": {
+      "sv": "Frukostyoghurt med bär",
+      "en": "Breakfast yoghurt with berries"
+    },
+    "description": {
+      "sv": "Enkel och nyttig frukost med yoghurt och färska jordgubbar. Ringla över lite honung och toppa med granola.",
+      "en": "A simple, wholesome breakfast of yoghurt and fresh strawberries. Drizzle with honey and top with granola."
+    },
+    "ingredients": [
+      {
+        "sv": "jordgubbar",
+        "en": "strawberries"
+      },
+      {
+        "sv": "yoghurt",
+        "en": "yoghurt"
+      },
+      {
+        "sv": "honung",
+        "en": "honey"
+      }
+    ],
+    "steps": {
+      "sv": [
+        "Skölj jordgubbarna och skiva dem.",
+        "Häll upp yoghurten i en skål.",
+        "Lägg bären överst och ringla över honungen.",
+        "Toppa med granola om du vill ha lite knaprighet."
+      ],
+      "en": [
+        "Rinse the strawberries and slice them.",
+        "Spoon the yoghurt into a bowl.",
+        "Arrange the berries on top and drizzle over the honey.",
+        "Add granola if you want a bit of crunch."
+      ]
+    },
     "cookingTime": 5,
     "difficulty": "Enkel"
   },
   {
     "id": "11111111-0006-0000-0000-000000000000",
-    "name": "Fruktsallad",
-    "ingredients": ["äpplen", "banan", "päron", "apelsin"],
-    "description": "Färgglad sallad med säsongens bästa frukter. Ringla över lite honung och citronjuice.",
+    "name": {
+      "sv": "Fruktsallad",
+      "en": "Fruit salad"
+    },
+    "description": {
+      "sv": "Färgglad sallad med säsongens bästa frukter. Ringla över lite honung och citronjuice.",
+      "en": "A colourful salad of the best fruit in season. Finish with a little honey and lemon juice."
+    },
+    "ingredients": [
+      {
+        "sv": "äpplen",
+        "en": "apples"
+      },
+      {
+        "sv": "banan",
+        "en": "banana"
+      },
+      {
+        "sv": "päron",
+        "en": "pears"
+      },
+      {
+        "sv": "apelsin",
+        "en": "orange"
+      }
+    ],
+    "steps": {
+      "sv": [
+        "Skölj äpplen och päron och kärna ur dem.",
+        "Tärna frukten jämnt stort och lägg den i en skål.",
+        "Skala apelsinen, dela den i klyftor och skiva bananen.",
+        "Vänd runt allt försiktigt med lite citronjuice så frukten inte mörknar.",
+        "Ringla över honung och servera kylt."
+      ],
+      "en": [
+        "Rinse and core the apples and pears.",
+        "Dice the fruit to an even size and put it in a bowl.",
+        "Peel and segment the orange, and slice the banana.",
+        "Turn everything gently with a little lemon juice so the fruit does not brown.",
+        "Drizzle with honey and serve chilled."
+      ]
+    },
     "cookingTime": 10,
     "difficulty": "Enkel"
   },
   {
     "id": "11111111-0007-0000-0000-000000000000",
-    "name": "Fruktkompott",
-    "ingredients": ["äpplen", "päron", "kanel", "socker"],
-    "description": "Varm kompott av äpplen och päron med kanel. God till gröt, pannkakor eller glass.",
+    "name": {
+      "sv": "Fruktkompott",
+      "en": "Fruit compote"
+    },
+    "description": {
+      "sv": "Varm kompott av äpplen och päron med kanel. God till gröt, pannkakor eller glass.",
+      "en": "A warm compote of apples and pears with cinnamon. Good with porridge, pancakes or ice cream."
+    },
+    "ingredients": [
+      {
+        "sv": "äpplen",
+        "en": "apples"
+      },
+      {
+        "sv": "päron",
+        "en": "pears"
+      },
+      {
+        "sv": "kanel",
+        "en": "cinnamon"
+      },
+      {
+        "sv": "socker",
+        "en": "sugar"
+      }
+    ],
+    "steps": {
+      "sv": [
+        "Skala, kärna ur och tärna äpplen och päron.",
+        "Lägg frukten i en kastrull med ett halvt glas vatten.",
+        "Tillsätt socker och kanel och koka upp.",
+        "Sjud under lock i tio minuter tills frukten mjuknat.",
+        "Rör om och servera varm eller kall."
+      ],
+      "en": [
+        "Peel, core and dice the apples and pears.",
+        "Put the fruit in a saucepan with half a glass of water.",
+        "Add the sugar and cinnamon and bring to the boil.",
+        "Simmer covered for ten minutes, until the fruit has softened.",
+        "Stir through and serve warm or cold."
+      ]
+    },
     "cookingTime": 15,
     "difficulty": "Enkel"
   },
   {
     "id": "11111111-0008-0000-0000-000000000000",
-    "name": "Äppelkaka",
-    "ingredients": ["äpplen", "smör", "socker", "vetemjöl"],
-    "description": "Klassisk saftig äppelkaka med kanel och smördeg. Servera ljummen med vispad grädde.",
+    "name": {
+      "sv": "Äppelkaka",
+      "en": "Apple cake"
+    },
+    "description": {
+      "sv": "Klassisk saftig äppelkaka med kanel och smördeg. Servera ljummen med vispad grädde.",
+      "en": "A classic moist apple cake with cinnamon and a buttery crumb. Serve just warm with whipped cream."
+    },
+    "ingredients": [
+      {
+        "sv": "äpplen",
+        "en": "apples"
+      },
+      {
+        "sv": "smör",
+        "en": "butter"
+      },
+      {
+        "sv": "socker",
+        "en": "sugar"
+      },
+      {
+        "sv": "vetemjöl",
+        "en": "plain flour"
+      }
+    ],
+    "steps": {
+      "sv": [
+        "Sätt ugnen på 175 grader och smöra en form.",
+        "Skala äpplena, kärna ur dem och skiva dem tunt.",
+        "Rör ihop smör och socker pösigt och blanda ner mjölet.",
+        "Varva smeten och äppelskivorna i formen och strö kanel överst.",
+        "Grädda i 40 minuter tills en sticka kommer ut torr.",
+        "Låt kakan svalna något och servera med vispad grädde."
+      ],
+      "en": [
+        "Heat the oven to 175°C and butter a cake tin.",
+        "Peel, core and thinly slice the apples.",
+        "Beat the butter and sugar until light, then fold in the flour.",
+        "Layer the batter and apple slices in the tin and dust cinnamon over the top.",
+        "Bake for 40 minutes, until a skewer comes out clean.",
+        "Let the cake cool a little and serve with whipped cream."
+      ]
+    },
     "cookingTime": 55,
     "difficulty": "Medel"
   },
   {
     "id": "11111111-0009-0000-0000-000000000000",
-    "name": "Waldorfsallad",
-    "ingredients": ["äpplen", "selleri", "sallad", "majonnäs"],
-    "description": "Klassisk sallad med äpple, selleri och valnötter i majonnäsdressing. Servera som förrätt eller tillbehör.",
+    "name": {
+      "sv": "Waldorfsallad",
+      "en": "Waldorf salad"
+    },
+    "description": {
+      "sv": "Klassisk sallad med äpple, selleri och valnötter i majonnäsdressing. Servera som förrätt eller tillbehör.",
+      "en": "The classic salad of apple, celery and walnuts in a mayonnaise dressing. Serve as a starter or a side."
+    },
+    "ingredients": [
+      {
+        "sv": "äpplen",
+        "en": "apples"
+      },
+      {
+        "sv": "selleri",
+        "en": "celery"
+      },
+      {
+        "sv": "sallad",
+        "en": "lettuce"
+      },
+      {
+        "sv": "majonnäs",
+        "en": "mayonnaise"
+      }
+    ],
+    "steps": {
+      "sv": [
+        "Skölj selleristjälkarna och skiva dem tunt.",
+        "Kärna ur äpplena och tärna dem utan att skala.",
+        "Blanda äpple och selleri med majonnäsen.",
+        "Lägg salladsbladen på ett fat och toppa med blandningen.",
+        "Strö över grovhackade valnötter och servera direkt."
+      ],
+      "en": [
+        "Rinse the celery stalks and slice them thinly.",
+        "Core the apples and dice them, skin on.",
+        "Fold the apple and celery through the mayonnaise.",
+        "Lay the lettuce leaves on a platter and pile the mixture on top.",
+        "Scatter over roughly chopped walnuts and serve straight away."
+      ]
+    },
     "cookingTime": 15,
     "difficulty": "Enkel"
   },
   {
     "id": "11111111-0010-0000-0000-000000000000",
-    "name": "Bananpannkakor",
-    "ingredients": ["banan", "ägg", "havregryn"],
-    "description": "Nyttiga tvåingredienspannkakor med banan och ägg. Naturligt söta och glutenfria.",
+    "name": {
+      "sv": "Bananpannkakor",
+      "en": "Banana pancakes"
+    },
+    "description": {
+      "sv": "Nyttiga tvåingredienspannkakor med banan och ägg. Naturligt söta och glutenfria.",
+      "en": "Wholesome two-ingredient pancakes of banana and egg. Naturally sweet and gluten free."
+    },
+    "ingredients": [
+      {
+        "sv": "banan",
+        "en": "banana"
+      },
+      {
+        "sv": "ägg",
+        "en": "eggs"
+      },
+      {
+        "sv": "havregryn",
+        "en": "rolled oats"
+      }
+    ],
+    "steps": {
+      "sv": [
+        "Mosa bananen väl med en gaffel.",
+        "Vispa ner äggen och rör i havregrynen.",
+        "Låt smeten svälla i fem minuter.",
+        "Stek små pannkakor i smörad panna på medelvärme, två minuter per sida.",
+        "Servera med bär eller en klick yoghurt."
+      ],
+      "en": [
+        "Mash the banana thoroughly with a fork.",
+        "Whisk in the eggs and stir through the oats.",
+        "Let the batter rest for five minutes.",
+        "Fry small pancakes in a buttered pan over medium heat, two minutes per side.",
+        "Serve with berries or a spoonful of yoghurt."
+      ]
+    },
     "cookingTime": 15,
     "difficulty": "Enkel"
   },
   {
     "id": "11111111-0011-0000-0000-000000000000",
-    "name": "Grönsallad med fetaost",
-    "ingredients": ["sallad", "fetaost", "gurka", "tomater"],
-    "description": "Fräsch sallad med krispig sallad, smulad fetaost och gurka. Häll över olivolja och citron.",
+    "name": {
+      "sv": "Grönsallad med fetaost",
+      "en": "Green salad with feta"
+    },
+    "description": {
+      "sv": "Fräsch sallad med krispig sallad, smulad fetaost och gurka. Häll över olivolja och citron.",
+      "en": "A fresh salad of crisp leaves, crumbled feta and cucumber. Dress with olive oil and lemon."
+    },
+    "ingredients": [
+      {
+        "sv": "sallad",
+        "en": "lettuce"
+      },
+      {
+        "sv": "fetaost",
+        "en": "feta"
+      },
+      {
+        "sv": "gurka",
+        "en": "cucumber"
+      },
+      {
+        "sv": "tomater",
+        "en": "tomatoes"
+      }
+    ],
+    "steps": {
+      "sv": [
+        "Skölj salladen och riv den i lagom stora bitar.",
+        "Skiva gurkan och dela tomaterna i klyftor.",
+        "Lägg upp grönsakerna på ett fat.",
+        "Smula fetaosten över salladen.",
+        "Ringla över olivolja och pressad citron och krydda med svartpeppar."
+      ],
+      "en": [
+        "Rinse the leaves and tear them into bite-sized pieces.",
+        "Slice the cucumber and cut the tomatoes into wedges.",
+        "Arrange the vegetables on a platter.",
+        "Crumble the feta over the salad.",
+        "Drizzle with olive oil and lemon, and season with black pepper."
+      ]
+    },
     "cookingTime": 10,
     "difficulty": "Enkel"
   },
   {
     "id": "11111111-0012-0000-0000-000000000000",
-    "name": "Caesarsallad",
-    "ingredients": ["romansallad", "parmesan", "krutonger", "ansjovis"],
-    "description": "Klassisk Caesarsallad med romansallad, parmesanost och knapriga krutonger. Servera med hemgjord dressing.",
+    "name": {
+      "sv": "Caesarsallad",
+      "en": "Caesar salad"
+    },
+    "description": {
+      "sv": "Klassisk Caesarsallad med romansallad, parmesanost och knapriga krutonger. Servera med hemgjord dressing.",
+      "en": "The classic Caesar with romaine, parmesan and crunchy croutons. Serve with a dressing you make yourself."
+    },
+    "ingredients": [
+      {
+        "sv": "romansallad",
+        "en": "romaine lettuce"
+      },
+      {
+        "sv": "parmesan",
+        "en": "parmesan"
+      },
+      {
+        "sv": "krutonger",
+        "en": "croutons"
+      },
+      {
+        "sv": "ansjovis",
+        "en": "anchovies"
+      }
+    ],
+    "steps": {
+      "sv": [
+        "Mortla ansjovisen med en vitlöksklyfta till en slät pasta.",
+        "Rör ihop pastan med majonnäs, pressad citron och riven parmesan till en dressing.",
+        "Skölj romansalladen och skär den i grova strimlor.",
+        "Vänd salladen i dressingen så alla blad täcks.",
+        "Toppa med krutonger och hyvlad parmesan och servera direkt."
+      ],
+      "en": [
+        "Pound the anchovies with a clove of garlic into a smooth paste.",
+        "Stir the paste together with mayonnaise, lemon juice and grated parmesan to make the dressing.",
+        "Rinse the romaine and cut it into wide ribbons.",
+        "Turn the leaves through the dressing until every one is coated.",
+        "Top with croutons and shaved parmesan, and serve at once."
+      ]
+    },
     "cookingTime": 15,
     "difficulty": "Medel"
   },
   {
     "id": "11111111-0013-0000-0000-000000000000",
-    "name": "Spenatpaj",
-    "ingredients": ["spenat", "ost", "mjölk", "ägg"],
-    "description": "Mättande paj med färsk spenat, ägg och smältost. Perfekt till lunch med en enkel sallad.",
+    "name": {
+      "sv": "Spenatpaj",
+      "en": "Spinach pie"
+    },
+    "description": {
+      "sv": "Mättande paj med färsk spenat, ägg och smältost. Perfekt till lunch med en enkel sallad.",
+      "en": "A substantial pie of fresh spinach, egg and melting cheese. Perfect for lunch with a simple salad."
+    },
+    "ingredients": [
+      {
+        "sv": "spenat",
+        "en": "spinach"
+      },
+      {
+        "sv": "ost",
+        "en": "cheese"
+      },
+      {
+        "sv": "mjölk",
+        "en": "milk"
+      },
+      {
+        "sv": "ägg",
+        "en": "eggs"
+      }
+    ],
+    "steps": {
+      "sv": [
+        "Sätt ugnen på 200 grader.",
+        "Fräs spenaten hastigt i smör tills den faller ihop och krydda med salt och peppar.",
+        "Vispa ihop ägg och mjölk och rör ner den rivna osten.",
+        "Bred ut spenaten i en pajform och häll äggstanningen över.",
+        "Grädda i 30 minuter tills pajen stannat och fått färg.",
+        "Låt vila i fem minuter innan du skär upp den."
+      ],
+      "en": [
+        "Heat the oven to 200°C.",
+        "Wilt the spinach quickly in butter and season with salt and pepper.",
+        "Whisk the eggs with the milk and stir in the grated cheese.",
+        "Spread the spinach in a pie dish and pour the custard over it.",
+        "Bake for 30 minutes, until set and lightly coloured.",
+        "Rest for five minutes before slicing."
+      ]
+    },
     "cookingTime": 50,
     "difficulty": "Medel"
   },
   {
     "id": "11111111-0014-0000-0000-000000000000",
-    "name": "Wokad kyckling med spenat",
-    "ingredients": ["kyckling", "spenat", "vitlök", "sojasås"],
-    "description": "Snabb och smakrik wok med kycklingbröst och färsk spenat. Krydda med ingefära och sojasås.",
+    "name": {
+      "sv": "Wokad kyckling med spenat",
+      "en": "Stir-fried chicken with spinach"
+    },
+    "description": {
+      "sv": "Snabb och smakrik wok med kycklingbröst och färsk spenat. Krydda med ingefära och sojasås.",
+      "en": "A fast, savoury stir-fry of chicken breast and fresh spinach. Seasoned with ginger and soy."
+    },
+    "ingredients": [
+      {
+        "sv": "kyckling",
+        "en": "chicken"
+      },
+      {
+        "sv": "spenat",
+        "en": "spinach"
+      },
+      {
+        "sv": "vitlök",
+        "en": "garlic"
+      },
+      {
+        "sv": "sojasås",
+        "en": "soy sauce"
+      }
+    ],
+    "steps": {
+      "sv": [
+        "Skär kycklingen i strimlor och hacka vitlöken fint.",
+        "Hetta upp en wok eller stor stekpanna tills den är riktigt varm.",
+        "Bryn kycklingen i omgångar så den får färg utan att koka.",
+        "Tillsätt vitlöken och fräs en halv minut.",
+        "Vänd ner spenaten och sojasåsen och rör tills spenaten precis fallit ihop.",
+        "Servera genast med ris eller nudlar."
+      ],
+      "en": [
+        "Cut the chicken into strips and finely chop the garlic.",
+        "Heat a wok or large frying pan until it is properly hot.",
+        "Brown the chicken in batches so it colours instead of stewing.",
+        "Add the garlic and stir-fry for half a minute.",
+        "Tip in the spinach and soy sauce and toss until the spinach has just wilted.",
+        "Serve immediately with rice or noodles."
+      ]
+    },
     "cookingTime": 20,
     "difficulty": "Medel"
   },
   {
     "id": "11111111-0015-0000-0000-000000000000",
-    "name": "Ugnsomelett med spenat",
-    "ingredients": ["spenat", "ost", "ägg"],
-    "description": "Fluffig ugnsomelett med färsk spenat och riven ost. Enkel middag som är klar på 30 minuter.",
+    "name": {
+      "sv": "Ugnsomelett med spenat",
+      "en": "Baked spinach omelette"
+    },
+    "description": {
+      "sv": "Fluffig ugnsomelett med färsk spenat och riven ost. Enkel middag som är klar på 30 minuter.",
+      "en": "A fluffy baked omelette with fresh spinach and grated cheese. An easy dinner, ready in half an hour."
+    },
+    "ingredients": [
+      {
+        "sv": "spenat",
+        "en": "spinach"
+      },
+      {
+        "sv": "ost",
+        "en": "cheese"
+      },
+      {
+        "sv": "ägg",
+        "en": "eggs"
+      }
+    ],
+    "steps": {
+      "sv": [
+        "Sätt ugnen på 175 grader och smöra en ugnsform.",
+        "Vispa äggen lätt och krydda med salt och peppar.",
+        "Fördela spenaten i formen och häll äggsmeten över.",
+        "Strö den rivna osten överst.",
+        "Grädda i 20 minuter tills omeletten pösit och stannat i mitten."
+      ],
+      "en": [
+        "Heat the oven to 175°C and butter an oven dish.",
+        "Beat the eggs lightly and season with salt and pepper.",
+        "Spread the spinach in the dish and pour the eggs over.",
+        "Scatter the grated cheese on top.",
+        "Bake for 20 minutes, until puffed and set in the middle."
+      ]
+    },
     "cookingTime": 30,
     "difficulty": "Enkel"
   },
   {
     "id": "11111111-0016-0000-0000-000000000000",
-    "name": "Frittata med spenat och potatis",
-    "ingredients": ["spenat", "potatis", "ost", "ägg"],
-    "description": "Italiensk ugnsomelett med spenat, kokt potatis och riven ost. Servera varm eller kall med sallad.",
+    "name": {
+      "sv": "Frittata med spenat och potatis",
+      "en": "Spinach and potato frittata"
+    },
+    "description": {
+      "sv": "Italiensk ugnsomelett med spenat, kokt potatis och riven ost. Servera varm eller kall med sallad.",
+      "en": "An Italian baked omelette with spinach, boiled potato and grated cheese. Serve warm or cold with salad."
+    },
+    "ingredients": [
+      {
+        "sv": "spenat",
+        "en": "spinach"
+      },
+      {
+        "sv": "potatis",
+        "en": "potatoes"
+      },
+      {
+        "sv": "ost",
+        "en": "cheese"
+      },
+      {
+        "sv": "ägg",
+        "en": "eggs"
+      }
+    ],
+    "steps": {
+      "sv": [
+        "Skiva den kokta potatisen och stek den gyllene i en ugnssäker panna.",
+        "Vänd ner spenaten och låt den falla ihop.",
+        "Vispa äggen med den rivna osten och krydda ordentligt.",
+        "Häll äggen över grönsakerna och låt stanna på svag värme i fem minuter.",
+        "Ställ in pannan i 200-gradig ugn i tio minuter tills ytan stannat.",
+        "Låt svalna något och skär upp i klyftor."
+      ],
+      "en": [
+        "Slice the boiled potatoes and fry them golden in an ovenproof pan.",
+        "Add the spinach and let it wilt down.",
+        "Beat the eggs with the grated cheese and season well.",
+        "Pour the eggs over the vegetables and let them set over low heat for five minutes.",
+        "Transfer the pan to a 200°C oven for ten minutes, until the top is set.",
+        "Cool slightly and cut into wedges."
+      ]
+    },
     "cookingTime": 25,
     "difficulty": "Medel"
   },
   {
     "id": "11111111-0017-0000-0000-000000000000",
-    "name": "Bruschetta med tomat",
-    "ingredients": ["bröd", "tomater", "vitlök", "basilika"],
-    "description": "Klassisk italiensk förrätt med rostat bröd, färska tomater och basilika. Ringla olivolja och toppa med flingsalt.",
+    "name": {
+      "sv": "Bruschetta med tomat",
+      "en": "Tomato bruschetta"
+    },
+    "description": {
+      "sv": "Klassisk italiensk förrätt med rostat bröd, färska tomater och basilika. Ringla olivolja och toppa med flingsalt.",
+      "en": "The classic Italian starter: toasted bread, ripe tomatoes and basil. Finish with olive oil and flaky salt."
+    },
+    "ingredients": [
+      {
+        "sv": "bröd",
+        "en": "bread"
+      },
+      {
+        "sv": "tomater",
+        "en": "tomatoes"
+      },
+      {
+        "sv": "vitlök",
+        "en": "garlic"
+      },
+      {
+        "sv": "basilika",
+        "en": "basil"
+      }
+    ],
+    "steps": {
+      "sv": [
+        "Skiva brödet och rosta skivorna gyllene.",
+        "Gnid den varma brödytan med en skalad vitlöksklyfta.",
+        "Tärna tomaterna och låt dem rinna av en stund.",
+        "Blanda tomaterna med strimlad basilika, salt och olivolja.",
+        "Lägg tomatblandningen på brödet och servera genast."
+      ],
+      "en": [
+        "Slice the bread and toast the slices golden.",
+        "Rub the warm surface of each slice with a peeled clove of garlic.",
+        "Dice the tomatoes and let them drain for a moment.",
+        "Mix the tomatoes with torn basil, salt and olive oil.",
+        "Spoon the tomatoes onto the bread and serve at once."
+      ]
+    },
     "cookingTime": 10,
     "difficulty": "Enkel"
   },
   {
     "id": "11111111-0018-0000-0000-000000000000",
-    "name": "Potatissoppa",
-    "ingredients": ["potatis", "mjölk", "grädde", "lök"],
-    "description": "Krämig och mättande soppa med potatis och grädde. Servera med färskt bröd och gräddfil.",
+    "name": {
+      "sv": "Potatissoppa",
+      "en": "Potato soup"
+    },
+    "description": {
+      "sv": "Krämig och mättande soppa med potatis och grädde. Servera med färskt bröd och gräddfil.",
+      "en": "A creamy, filling soup of potato and cream. Serve with fresh bread and a spoonful of sour cream."
+    },
+    "ingredients": [
+      {
+        "sv": "potatis",
+        "en": "potatoes"
+      },
+      {
+        "sv": "mjölk",
+        "en": "milk"
+      },
+      {
+        "sv": "grädde",
+        "en": "cream"
+      },
+      {
+        "sv": "lök",
+        "en": "onion"
+      }
+    ],
+    "steps": {
+      "sv": [
+        "Skala och tärna potatisen och hacka löken.",
+        "Fräs löken mjuk i smör utan att den tar färg.",
+        "Tillsätt potatisen och täck med vatten och mjölk.",
+        "Sjud i 20 minuter tills potatisen är helt mjuk.",
+        "Mixa soppan slät och rör ner grädden.",
+        "Smaka av med salt och vitpeppar och servera varm."
+      ],
+      "en": [
+        "Peel and dice the potatoes and chop the onion.",
+        "Soften the onion in butter without letting it colour.",
+        "Add the potatoes and cover with water and milk.",
+        "Simmer for 20 minutes, until the potato is completely soft.",
+        "Blend the soup smooth and stir in the cream.",
+        "Season with salt and white pepper and serve hot."
+      ]
+    },
     "cookingTime": 35,
     "difficulty": "Enkel"
   },
   {
     "id": "11111111-0019-0000-0000-000000000000",
-    "name": "Morotsoppa med ingefära",
-    "ingredients": ["morötter", "ingefära", "kokosmjölk", "lök"],
-    "description": "Len och värmande soppa med sötliga morötter och het ingefära. Toppa med kokosmjölk och koriander.",
+    "name": {
+      "sv": "Morotsoppa med ingefära",
+      "en": "Carrot and ginger soup"
+    },
+    "description": {
+      "sv": "Len och värmande soppa med sötliga morötter och het ingefära. Toppa med kokosmjölk och koriander.",
+      "en": "A smooth, warming soup of sweet carrots and hot ginger. Finish with coconut milk and coriander."
+    },
+    "ingredients": [
+      {
+        "sv": "morötter",
+        "en": "carrots"
+      },
+      {
+        "sv": "ingefära",
+        "en": "ginger"
+      },
+      {
+        "sv": "kokosmjölk",
+        "en": "coconut milk"
+      },
+      {
+        "sv": "lök",
+        "en": "onion"
+      }
+    ],
+    "steps": {
+      "sv": [
+        "Skala och skiva morötterna och hacka löken.",
+        "Fräs lök och riven ingefära mjuka i olja.",
+        "Tillsätt morötterna och täck med vatten.",
+        "Sjud i 20 minuter tills morötterna är mjuka.",
+        "Mixa slät och rör ner större delen av kokosmjölken.",
+        "Toppa med resten av kokosmjölken och hackad koriander."
+      ],
+      "en": [
+        "Peel and slice the carrots and chop the onion.",
+        "Soften the onion and grated ginger in oil.",
+        "Add the carrots and cover with water.",
+        "Simmer for 20 minutes, until the carrots are tender.",
+        "Blend smooth and stir in most of the coconut milk.",
+        "Swirl the rest on top and scatter over chopped coriander."
+      ]
+    },
     "cookingTime": 30,
     "difficulty": "Enkel"
   },
   {
     "id": "11111111-0020-0000-0000-000000000000",
-    "name": "Ugnsbakade rotfrukter",
-    "ingredients": ["morötter", "potatis", "palsternacka", "olivolja"],
-    "description": "Enkelt tillbehör med rotfrukter bakade i ugn med örter och olivolja. Gott till nästan allt.",
+    "name": {
+      "sv": "Ugnsbakade rotfrukter",
+      "en": "Oven-roasted root vegetables"
+    },
+    "description": {
+      "sv": "Enkelt tillbehör med rotfrukter bakade i ugn med örter och olivolja. Gott till nästan allt.",
+      "en": "A simple side of root vegetables roasted with herbs and olive oil. Good with almost anything."
+    },
+    "ingredients": [
+      {
+        "sv": "morötter",
+        "en": "carrots"
+      },
+      {
+        "sv": "potatis",
+        "en": "potatoes"
+      },
+      {
+        "sv": "palsternacka",
+        "en": "parsnip"
+      },
+      {
+        "sv": "olivolja",
+        "en": "olive oil"
+      }
+    ],
+    "steps": {
+      "sv": [
+        "Sätt ugnen på 225 grader.",
+        "Skrubba rotfrukterna och skär dem i jämnstora bitar.",
+        "Vänd bitarna i olivolja, salt, peppar och torkad timjan.",
+        "Bred ut dem i ett enda lager på en plåt.",
+        "Rosta i 35 minuter och vänd en gång halvvägs.",
+        "Servera när kanterna är gyllenbruna och krispiga."
+      ],
+      "en": [
+        "Heat the oven to 225°C.",
+        "Scrub the root vegetables and cut them into evenly sized pieces.",
+        "Toss the pieces with olive oil, salt, pepper and dried thyme.",
+        "Spread them in a single layer on a baking tray.",
+        "Roast for 35 minutes, turning once halfway through.",
+        "Serve once the edges are golden and crisp."
+      ]
+    },
     "cookingTime": 45,
     "difficulty": "Enkel"
   },
   {
     "id": "11111111-0021-0000-0000-000000000000",
-    "name": "Rösti med ost",
-    "ingredients": ["potatis", "ost", "smör"],
-    "description": "Knaprig schweizisk potatiskaka med riven ost. Servera som tillbehör eller toppa med gräddfil och lax.",
+    "name": {
+      "sv": "Rösti med ost",
+      "en": "Cheese rösti"
+    },
+    "description": {
+      "sv": "Knaprig schweizisk potatiskaka med riven ost. Servera som tillbehör eller toppa med gräddfil och lax.",
+      "en": "A crisp Swiss potato cake with grated cheese. Serve as a side, or top with sour cream and salmon."
+    },
+    "ingredients": [
+      {
+        "sv": "potatis",
+        "en": "potatoes"
+      },
+      {
+        "sv": "ost",
+        "en": "cheese"
+      },
+      {
+        "sv": "smör",
+        "en": "butter"
+      }
+    ],
+    "steps": {
+      "sv": [
+        "Riv den skalade potatisen grovt och krama ur vätskan ordentligt.",
+        "Blanda potatisen med den rivna osten och salta.",
+        "Smält smöret i en stekpanna på medelvärme.",
+        "Tryck ut potatisblandningen till en jämn kaka i pannan.",
+        "Stek åtta minuter per sida tills kakan är gyllenbrun och håller ihop.",
+        "Skär upp i klyftor och servera direkt."
+      ],
+      "en": [
+        "Coarsely grate the peeled potatoes and squeeze out the liquid thoroughly.",
+        "Mix the potato with the grated cheese and season with salt.",
+        "Melt the butter in a frying pan over medium heat.",
+        "Press the mixture into an even cake in the pan.",
+        "Fry for eight minutes per side, until golden and holding together.",
+        "Cut into wedges and serve straight away."
+      ]
+    },
     "cookingTime": 25,
     "difficulty": "Medel"
   },
   {
     "id": "11111111-0022-0000-0000-000000000000",
-    "name": "Potatismos",
-    "ingredients": ["potatis", "mjölk", "smör"],
-    "description": "Krämigt potatismos med smör och varm mjölk. Klassiskt tillbehör till köttbullar och stuvad fisk.",
+    "name": {
+      "sv": "Potatismos",
+      "en": "Mashed potatoes"
+    },
+    "description": {
+      "sv": "Krämigt potatismos med smör och varm mjölk. Klassiskt tillbehör till köttbullar och stuvad fisk.",
+      "en": "Creamy mash with butter and warm milk. The classic partner to meatballs or fish."
+    },
+    "ingredients": [
+      {
+        "sv": "potatis",
+        "en": "potatoes"
+      },
+      {
+        "sv": "mjölk",
+        "en": "milk"
+      },
+      {
+        "sv": "smör",
+        "en": "butter"
+      }
+    ],
+    "steps": {
+      "sv": [
+        "Skala potatisen och skär den i jämnstora bitar.",
+        "Koka den mjuk i saltat vatten, cirka 20 minuter.",
+        "Häll av vattnet och låt potatisen ånga av en stund.",
+        "Värm mjölken och mosa potatisen med smöret.",
+        "Rör ner den varma mjölken lite i taget tills moset är len.",
+        "Smaka av med salt och riven muskot."
+      ],
+      "en": [
+        "Peel the potatoes and cut them into even pieces.",
+        "Boil in salted water until soft, about 20 minutes.",
+        "Drain and let the potatoes steam dry for a moment.",
+        "Warm the milk, and mash the potatoes with the butter.",
+        "Beat in the hot milk a little at a time until the mash is smooth.",
+        "Season with salt and a grating of nutmeg."
+      ]
+    },
     "cookingTime": 25,
     "difficulty": "Enkel"
   },
   {
     "id": "11111111-0023-0000-0000-000000000000",
-    "name": "Potatisgratäng",
-    "ingredients": ["potatis", "mjölk", "ost", "grädde"],
-    "description": "Krämig gratäng med tunt skivad potatis i ostsås. Gräddas tills gyllenbrun och bubblar.",
+    "name": {
+      "sv": "Potatisgratäng",
+      "en": "Potato gratin"
+    },
+    "description": {
+      "sv": "Krämig gratäng med tunt skivad potatis i ostsås. Gräddas tills gyllenbrun och bubblar.",
+      "en": "A creamy gratin of thinly sliced potato in a cheese sauce, baked until golden and bubbling."
+    },
+    "ingredients": [
+      {
+        "sv": "potatis",
+        "en": "potatoes"
+      },
+      {
+        "sv": "mjölk",
+        "en": "milk"
+      },
+      {
+        "sv": "ost",
+        "en": "cheese"
+      },
+      {
+        "sv": "grädde",
+        "en": "cream"
+      }
+    ],
+    "steps": {
+      "sv": [
+        "Sätt ugnen på 200 grader och smöra en ugnsform.",
+        "Skala potatisen och skiva den mycket tunt.",
+        "Blanda mjölk och grädde och krydda med salt, peppar och pressad vitlök.",
+        "Varva potatisskivorna i formen och häll gräddblandningen över.",
+        "Strö den rivna osten överst.",
+        "Grädda i 45 minuter tills potatisen är mjuk och ytan gyllenbrun."
+      ],
+      "en": [
+        "Heat the oven to 200°C and butter an oven dish.",
+        "Peel the potatoes and slice them very thinly.",
+        "Mix the milk and cream and season with salt, pepper and crushed garlic.",
+        "Layer the potato slices in the dish and pour the cream over.",
+        "Scatter the grated cheese on top.",
+        "Bake for 45 minutes, until the potato is tender and the top golden."
+      ]
+    },
     "cookingTime": 55,
     "difficulty": "Medel"
   },
   {
     "id": "11111111-0024-0000-0000-000000000000",
-    "name": "Coleslaw",
-    "ingredients": ["vitkål", "morötter", "majonnäs"],
-    "description": "Fräsch och krispig coleslaw med vitkål och rivna morötter. Blanda med majonnäs och cidervinäger.",
+    "name": {
+      "sv": "Coleslaw",
+      "en": "Coleslaw"
+    },
+    "description": {
+      "sv": "Fräsch och krispig coleslaw med vitkål och rivna morötter. Blanda med majonnäs och cidervinäger.",
+      "en": "Fresh, crunchy coleslaw of white cabbage and grated carrot, dressed with mayonnaise and cider vinegar."
+    },
+    "ingredients": [
+      {
+        "sv": "vitkål",
+        "en": "white cabbage"
+      },
+      {
+        "sv": "morötter",
+        "en": "carrots"
+      },
+      {
+        "sv": "majonnäs",
+        "en": "mayonnaise"
+      }
+    ],
+    "steps": {
+      "sv": [
+        "Strimla vitkålen så tunt du kan.",
+        "Riv morötterna grovt.",
+        "Blanda majonnäs med en skvätt cidervinäger, salt och peppar.",
+        "Vänd runt kål och morot i dressingen.",
+        "Låt stå kallt i tio minuter innan servering så smakerna sätter sig."
+      ],
+      "en": [
+        "Shred the cabbage as finely as you can.",
+        "Grate the carrots coarsely.",
+        "Stir the mayonnaise together with a splash of cider vinegar, salt and pepper.",
+        "Turn the cabbage and carrot through the dressing.",
+        "Chill for ten minutes before serving so the flavours settle."
+      ]
+    },
     "cookingTime": 15,
     "difficulty": "Enkel"
   },
   {
     "id": "11111111-0025-0000-0000-000000000000",
-    "name": "Janssons frestelse",
-    "ingredients": ["potatis", "ansjovis", "grädde", "lök"],
-    "description": "Traditionell svensk ugnsrätt med potatis, ansjovis och grädde. En favorit på julbordet.",
+    "name": {
+      "sv": "Janssons frestelse",
+      "en": "Jansson's temptation"
+    },
+    "description": {
+      "sv": "Traditionell svensk ugnsrätt med potatis, ansjovis och grädde. En favorit på julbordet.",
+      "en": "The traditional Swedish bake of potato, sprat fillets and cream. A fixture of the Christmas table."
+    },
+    "ingredients": [
+      {
+        "sv": "potatis",
+        "en": "potatoes"
+      },
+      {
+        "sv": "ansjovis",
+        "en": "anchovies"
+      },
+      {
+        "sv": "grädde",
+        "en": "cream"
+      },
+      {
+        "sv": "lök",
+        "en": "onion"
+      }
+    ],
+    "steps": {
+      "sv": [
+        "Sätt ugnen på 225 grader.",
+        "Skala potatisen och skär den i tunna stavar.",
+        "Skiva löken tunt och fräs den mjuk i smör.",
+        "Varva potatis, lök och ansjovis i en smord form.",
+        "Häll över halva grädden och ansjovisspadet.",
+        "Grädda i 30 minuter, häll på resten av grädden och grädda ytterligare 20 minuter."
+      ],
+      "en": [
+        "Heat the oven to 225°C.",
+        "Peel the potatoes and cut them into thin batons.",
+        "Slice the onion thinly and soften it in butter.",
+        "Layer potato, onion and sprat fillets in a buttered dish.",
+        "Pour over half the cream along with the brine from the tin.",
+        "Bake for 30 minutes, add the rest of the cream, and bake for another 20."
+      ]
+    },
     "cookingTime": 60,
     "difficulty": "Medel"
   },
   {
     "id": "11111111-0026-0000-0000-000000000000",
-    "name": "Hasselbackspotatis",
-    "ingredients": ["potatis", "ost", "smör"],
-    "description": "Eleganta potatisar med knaprig yta och len insida, gratinerade med ost och smör.",
+    "name": {
+      "sv": "Hasselbackspotatis",
+      "en": "Hasselback potatoes"
+    },
+    "description": {
+      "sv": "Eleganta potatisar med knaprig yta och len insida, gratinerade med ost och smör.",
+      "en": "Elegant potatoes with a crisp fanned surface and a soft centre, finished with cheese and butter."
+    },
+    "ingredients": [
+      {
+        "sv": "potatis",
+        "en": "potatoes"
+      },
+      {
+        "sv": "ost",
+        "en": "cheese"
+      },
+      {
+        "sv": "smör",
+        "en": "butter"
+      }
+    ],
+    "steps": {
+      "sv": [
+        "Sätt ugnen på 200 grader.",
+        "Lägg varje potatis i en träslev och skiva den tunt utan att skära igenom.",
+        "Lägg potatisarna i en form med snittytan uppåt och pensla med smält smör.",
+        "Grädda i 30 minuter och pensla med smör en gång till på vägen.",
+        "Strö över riven ost och grädda ytterligare 15 minuter tills ytan är gyllene."
+      ],
+      "en": [
+        "Heat the oven to 200°C.",
+        "Rest each potato in a wooden spoon and slice it thinly without cutting all the way through.",
+        "Put them cut side up in a dish and brush with melted butter.",
+        "Bake for 30 minutes, brushing with butter once more along the way.",
+        "Scatter over the grated cheese and bake a further 15 minutes, until golden."
+      ]
+    },
     "cookingTime": 50,
     "difficulty": "Medel"
   },
   {
     "id": "11111111-0027-0000-0000-000000000000",
-    "name": "Stuvad potatis",
-    "ingredients": ["potatis", "mjölk", "dill"],
-    "description": "Hemlagad stuvad potatis med mjölksås och dill. Servera med stekt fläsk eller falukorv.",
+    "name": {
+      "sv": "Stuvad potatis",
+      "en": "Creamed potatoes"
+    },
+    "description": {
+      "sv": "Hemlagad stuvad potatis med mjölksås och dill. Servera med stekt fläsk eller falukorv.",
+      "en": "Home-made creamed potatoes in a milk sauce with dill. Serve with fried pork or sausage."
+    },
+    "ingredients": [
+      {
+        "sv": "potatis",
+        "en": "potatoes"
+      },
+      {
+        "sv": "mjölk",
+        "en": "milk"
+      },
+      {
+        "sv": "dill",
+        "en": "dill"
+      }
+    ],
+    "steps": {
+      "sv": [
+        "Skala och tärna potatisen och koka den nästan mjuk i lättsaltat vatten.",
+        "Gör en redning av smör och mjöl i en kastrull.",
+        "Vispa ner mjölken lite i taget till en slät sås.",
+        "Låt såsen sjuda i fem minuter under omrörning.",
+        "Vänd ner den avrunna potatisen och hackad dill.",
+        "Smaka av med salt och vitpeppar."
+      ],
+      "en": [
+        "Peel and dice the potatoes and boil them until almost tender in lightly salted water.",
+        "Make a roux with butter and flour in a saucepan.",
+        "Whisk in the milk a little at a time to make a smooth sauce.",
+        "Let the sauce simmer for five minutes, stirring.",
+        "Fold in the drained potatoes and chopped dill.",
+        "Season with salt and white pepper."
+      ]
+    },
     "cookingTime": 25,
     "difficulty": "Enkel"
   },
   {
     "id": "11111111-0028-0000-0000-000000000000",
-    "name": "Gratäng med rotfrukter",
-    "ingredients": ["morötter", "potatis", "ost", "mjölk"],
-    "description": "Lager av morötter och potatis i krämig ostsås, gratinerat tills gyllenbrun. Vegetarisk middag full av smak.",
+    "name": {
+      "sv": "Gratäng med rotfrukter",
+      "en": "Root vegetable gratin"
+    },
+    "description": {
+      "sv": "Lager av morötter och potatis i krämig ostsås, gratinerat tills gyllenbrun. Vegetarisk middag full av smak.",
+      "en": "Layers of carrot and potato in a creamy cheese sauce, baked until golden. A vegetarian dinner with real depth."
+    },
+    "ingredients": [
+      {
+        "sv": "morötter",
+        "en": "carrots"
+      },
+      {
+        "sv": "potatis",
+        "en": "potatoes"
+      },
+      {
+        "sv": "ost",
+        "en": "cheese"
+      },
+      {
+        "sv": "mjölk",
+        "en": "milk"
+      }
+    ],
+    "steps": {
+      "sv": [
+        "Sätt ugnen på 200 grader och smöra en form.",
+        "Skala morötter och potatis och skiva dem tunt.",
+        "Varva skivorna i formen och salta mellan lagren.",
+        "Häll över mjölken och strö den rivna osten överst.",
+        "Täck med folie och grädda i 30 minuter.",
+        "Ta av folien och grädda ytterligare 20 minuter tills ytan fått färg."
+      ],
+      "en": [
+        "Heat the oven to 200°C and butter a dish.",
+        "Peel the carrots and potatoes and slice them thinly.",
+        "Layer the slices in the dish, salting between the layers.",
+        "Pour over the milk and scatter the grated cheese on top.",
+        "Cover with foil and bake for 30 minutes.",
+        "Remove the foil and bake another 20 minutes, until the top colours."
+      ]
+    },
     "cookingTime": 55,
     "difficulty": "Medel"
   },
   {
     "id": "11111111-0029-0000-0000-000000000000",
-    "name": "Morotskaka",
-    "ingredients": ["morötter", "ägg", "smör", "socker"],
-    "description": "Saftig och kryddig morotskaka med kanel och kardemumma. Toppa med cream cheese-frosting.",
+    "name": {
+      "sv": "Morotskaka",
+      "en": "Carrot cake"
+    },
+    "description": {
+      "sv": "Saftig och kryddig morotskaka med kanel och kardemumma. Toppa med cream cheese-frosting.",
+      "en": "A moist, spiced carrot cake with cinnamon and cardamom. Finish with cream cheese frosting."
+    },
+    "ingredients": [
+      {
+        "sv": "morötter",
+        "en": "carrots"
+      },
+      {
+        "sv": "ägg",
+        "en": "eggs"
+      },
+      {
+        "sv": "smör",
+        "en": "butter"
+      },
+      {
+        "sv": "socker",
+        "en": "sugar"
+      }
+    ],
+    "steps": {
+      "sv": [
+        "Sätt ugnen på 175 grader och smöra en form.",
+        "Riv morötterna fint.",
+        "Vispa ägg och socker riktigt pösigt.",
+        "Rör ner smält smör, mjöl, kanel och kardemumma.",
+        "Vänd ner morötterna och häll smeten i formen.",
+        "Grädda i 35 minuter och låt kakan svalna helt innan du bre på frostingen."
+      ],
+      "en": [
+        "Heat the oven to 175°C and butter a tin.",
+        "Grate the carrots finely.",
+        "Whisk the eggs and sugar until pale and thick.",
+        "Stir in the melted butter, flour, cinnamon and cardamom.",
+        "Fold through the carrots and pour the batter into the tin.",
+        "Bake for 35 minutes, and cool completely before spreading on the frosting."
+      ]
+    },
     "cookingTime": 50,
     "difficulty": "Medel"
   },
   {
     "id": "11111111-0030-0000-0000-000000000000",
-    "name": "Pannkakor",
-    "ingredients": ["mjölk", "ägg", "vetemjöl"],
-    "description": "Klassiska svenska pannkakor med len och luftig konsistens. Servera med sylt och vispad grädde.",
+    "name": {
+      "sv": "Pannkakor",
+      "en": "Swedish pancakes"
+    },
+    "description": {
+      "sv": "Klassiska svenska pannkakor med len och luftig konsistens. Servera med sylt och vispad grädde.",
+      "en": "Classic thin Swedish pancakes, light and tender. Serve with jam and whipped cream."
+    },
+    "ingredients": [
+      {
+        "sv": "mjölk",
+        "en": "milk"
+      },
+      {
+        "sv": "ägg",
+        "en": "eggs"
+      },
+      {
+        "sv": "vetemjöl",
+        "en": "plain flour"
+      }
+    ],
+    "steps": {
+      "sv": [
+        "Vispa ihop mjölet med hälften av mjölken till en slät smet.",
+        "Vispa ner äggen och resten av mjölken och salta lätt.",
+        "Låt smeten svälla i 20 minuter.",
+        "Stek tunna pannkakor i smörad panna på ganska hög värme.",
+        "Vänd när ytan stannat och stek ytterligare en halv minut.",
+        "Servera med sylt och vispad grädde."
+      ],
+      "en": [
+        "Whisk the flour with half the milk into a smooth batter.",
+        "Beat in the eggs and the rest of the milk, and add a little salt.",
+        "Let the batter rest for 20 minutes.",
+        "Fry thin pancakes in a buttered pan over fairly high heat.",
+        "Flip once the surface has set and cook another half minute.",
+        "Serve with jam and whipped cream."
+      ]
+    },
     "cookingTime": 25,
     "difficulty": "Enkel"
   },
   {
     "id": "11111111-0031-0000-0000-000000000000",
-    "name": "Mjölkgröt",
-    "ingredients": ["havregryn", "mjölk"],
-    "description": "Varm och mättande gröt kokt på havregryn och mjölk. Servera med kanel, socker och smör.",
+    "name": {
+      "sv": "Mjölkgröt",
+      "en": "Oat porridge"
+    },
+    "description": {
+      "sv": "Varm och mättande gröt kokt på havregryn och mjölk. Servera med kanel, socker och smör.",
+      "en": "A warm, filling porridge cooked with oats and milk. Serve with cinnamon, sugar and a knob of butter."
+    },
+    "ingredients": [
+      {
+        "sv": "havregryn",
+        "en": "rolled oats"
+      },
+      {
+        "sv": "mjölk",
+        "en": "milk"
+      }
+    ],
+    "steps": {
+      "sv": [
+        "Koka upp mjölken med en nypa salt.",
+        "Häll i havregrynen under omrörning.",
+        "Sjud på svag värme i sex minuter och rör då och då.",
+        "Låt gröten svälla under lock i två minuter.",
+        "Servera med kanel, socker och en klick smör."
+      ],
+      "en": [
+        "Bring the milk to the boil with a pinch of salt.",
+        "Pour in the oats, stirring as you go.",
+        "Simmer gently for six minutes, stirring now and then.",
+        "Let the porridge stand covered for two minutes.",
+        "Serve with cinnamon, sugar and a knob of butter."
+      ]
+    },
     "cookingTime": 15,
     "difficulty": "Enkel"
   },
   {
     "id": "11111111-0032-0000-0000-000000000000",
-    "name": "Brödsoppa",
-    "ingredients": ["bröd", "mjölk", "socker"],
-    "description": "Gammal hederlig brödsoppa av gammalt bröd och mjölk. Söt och mättande som frukost eller enkel dessert.",
+    "name": {
+      "sv": "Brödsoppa",
+      "en": "Bread soup"
+    },
+    "description": {
+      "sv": "Gammal hederlig brödsoppa av gammalt bröd och mjölk. Söt och mättande som frukost eller enkel dessert.",
+      "en": "An honest old bread soup made from stale bread and milk. Sweet and filling, for breakfast or a plain dessert."
+    },
+    "ingredients": [
+      {
+        "sv": "bröd",
+        "en": "bread"
+      },
+      {
+        "sv": "mjölk",
+        "en": "milk"
+      },
+      {
+        "sv": "socker",
+        "en": "sugar"
+      }
+    ],
+    "steps": {
+      "sv": [
+        "Skär det gamla brödet i tärningar.",
+        "Värm mjölken med sockret i en kastrull.",
+        "Lägg i brödet och låt det suga upp mjölken i tio minuter.",
+        "Rör om tills soppan blir jämn och krämig.",
+        "Smaka av med kanel och servera varm."
+      ],
+      "en": [
+        "Cut the stale bread into cubes.",
+        "Warm the milk with the sugar in a saucepan.",
+        "Add the bread and let it soak up the milk for ten minutes.",
+        "Stir until the soup turns even and creamy.",
+        "Season with cinnamon and serve warm."
+      ]
+    },
     "cookingTime": 20,
     "difficulty": "Enkel"
   },
   {
     "id": "11111111-0033-0000-0000-000000000000",
-    "name": "Arme riddare",
-    "ingredients": ["bröd", "mjölk", "ägg"],
-    "description": "Klassisk fransk toast på dagsgammalt bröd doppat i ägg och mjölk. Servera med sylt eller florsocker.",
+    "name": {
+      "sv": "Arme riddare",
+      "en": "French toast"
+    },
+    "description": {
+      "sv": "Klassisk fransk toast på dagsgammalt bröd doppat i ägg och mjölk. Servera med sylt eller florsocker.",
+      "en": "Day-old bread dipped in egg and milk and fried golden. Serve with jam or a dusting of icing sugar."
+    },
+    "ingredients": [
+      {
+        "sv": "bröd",
+        "en": "bread"
+      },
+      {
+        "sv": "mjölk",
+        "en": "milk"
+      },
+      {
+        "sv": "ägg",
+        "en": "eggs"
+      }
+    ],
+    "steps": {
+      "sv": [
+        "Vispa ihop ägg och mjölk med en nypa salt.",
+        "Doppa brödskivorna i smeten så de hinner suga åt sig.",
+        "Smält smör i en stekpanna på medelvärme.",
+        "Stek skivorna gyllenbruna, ungefär två minuter per sida.",
+        "Servera varma med sylt eller florsocker."
+      ],
+      "en": [
+        "Whisk the eggs and milk with a pinch of salt.",
+        "Dip the bread slices in the mixture and let them soak briefly.",
+        "Melt butter in a frying pan over medium heat.",
+        "Fry the slices golden brown, about two minutes per side.",
+        "Serve warm with jam or icing sugar."
+      ]
+    },
     "cookingTime": 15,
     "difficulty": "Enkel"
   },
   {
     "id": "11111111-0034-0000-0000-000000000000",
-    "name": "Mjölkris",
-    "ingredients": ["ris", "mjölk", "socker"],
-    "description": "Krämigt och sött risgynna kokt på mjölk. Servera med kanel och en klick smör.",
+    "name": {
+      "sv": "Mjölkris",
+      "en": "Rice pudding"
+    },
+    "description": {
+      "sv": "Krämigt och sött risgrynsgröt kokt på mjölk. Servera med kanel och en klick smör.",
+      "en": "A creamy sweet rice pudding cooked in milk. Serve with cinnamon and a knob of butter."
+    },
+    "ingredients": [
+      {
+        "sv": "ris",
+        "en": "rice"
+      },
+      {
+        "sv": "mjölk",
+        "en": "milk"
+      },
+      {
+        "sv": "socker",
+        "en": "sugar"
+      }
+    ],
+    "steps": {
+      "sv": [
+        "Koka riset i lite vatten tills vattnet sugits upp.",
+        "Häll på mjölken och koka upp försiktigt.",
+        "Sjud på svag värme i 25 minuter och rör ofta så det inte bränner fast.",
+        "Rör ner sockret och en nypa salt mot slutet.",
+        "Servera varm med kanel och smör."
+      ],
+      "en": [
+        "Cook the rice in a little water until the water is absorbed.",
+        "Pour in the milk and bring gently to the boil.",
+        "Simmer over low heat for 25 minutes, stirring often so it does not catch.",
+        "Stir in the sugar and a pinch of salt towards the end.",
+        "Serve warm with cinnamon and butter."
+      ]
+    },
     "cookingTime": 30,
     "difficulty": "Enkel"
   },
   {
     "id": "11111111-0035-0000-0000-000000000000",
-    "name": "Grillad ostmacka",
-    "ingredients": ["ost", "bröd", "smör"],
-    "description": "Klassisk grillad ostsmörgås med smält ost och knaprig brödyta. God med senap och skinka.",
+    "name": {
+      "sv": "Grillad ostmacka",
+      "en": "Grilled cheese sandwich"
+    },
+    "description": {
+      "sv": "Klassisk grillad ostsmörgås med smält ost och knaprig brödyta. God med senap och skinka.",
+      "en": "The classic toasted cheese sandwich: molten inside, crisp outside. Good with mustard and ham."
+    },
+    "ingredients": [
+      {
+        "sv": "ost",
+        "en": "cheese"
+      },
+      {
+        "sv": "bröd",
+        "en": "bread"
+      },
+      {
+        "sv": "smör",
+        "en": "butter"
+      }
+    ],
+    "steps": {
+      "sv": [
+        "Bred smör på utsidan av båda brödskivorna.",
+        "Lägg den skivade osten mellan skivorna med smörsidorna utåt.",
+        "Stek på medelvärme i en panna, tre minuter per sida.",
+        "Tryck lätt med stekspaden så mackan håller ihop.",
+        "Servera när osten smält och brödet är gyllenbrunt."
+      ],
+      "en": [
+        "Butter the outside of both slices of bread.",
+        "Put the sliced cheese between them, buttered sides facing out.",
+        "Fry over medium heat for three minutes per side.",
+        "Press lightly with a spatula so the sandwich holds together.",
+        "Serve once the cheese has melted and the bread is golden."
+      ]
+    },
     "cookingTime": 10,
     "difficulty": "Enkel"
   },
   {
     "id": "11111111-0036-0000-0000-000000000000",
-    "name": "Ostsoppa",
-    "ingredients": ["ost", "mjölk", "grädde", "lök"],
-    "description": "Krämig och välsmakande soppa med smältosten som bas. Servera med knapriga krutonger och hackad gräslök.",
+    "name": {
+      "sv": "Ostsoppa",
+      "en": "Cheese soup"
+    },
+    "description": {
+      "sv": "Krämig och välsmakande soppa med smältosten som bas. Servera med knapriga krutonger och hackad gräslök.",
+      "en": "A creamy, savoury soup built on melted cheese. Serve with crisp croutons and chopped chives."
+    },
+    "ingredients": [
+      {
+        "sv": "ost",
+        "en": "cheese"
+      },
+      {
+        "sv": "mjölk",
+        "en": "milk"
+      },
+      {
+        "sv": "grädde",
+        "en": "cream"
+      },
+      {
+        "sv": "lök",
+        "en": "onion"
+      }
+    ],
+    "steps": {
+      "sv": [
+        "Hacka löken fint och fräs den mjuk i smör.",
+        "Pudra över mjöl och rör om i en minut.",
+        "Vispa ner mjölk och grädde lite i taget till en slät bas.",
+        "Låt sjuda i tio minuter under omrörning.",
+        "Rör ner den rivna osten utan att låta soppan koka.",
+        "Smaka av och servera med krutonger och gräslök."
+      ],
+      "en": [
+        "Chop the onion finely and soften it in butter.",
+        "Dust over flour and stir for a minute.",
+        "Whisk in the milk and cream a little at a time to make a smooth base.",
+        "Simmer for ten minutes, stirring.",
+        "Stir in the grated cheese without letting the soup boil.",
+        "Season, then serve with croutons and chives."
+      ]
+    },
     "cookingTime": 25,
     "difficulty": "Enkel"
   },
   {
     "id": "11111111-0037-0000-0000-000000000000",
-    "name": "Ostfondue",
-    "ingredients": ["ost", "bröd", "vitlök"],
-    "description": "Schweizisk fondue med smält ost. Doppa brödbitar och njut med gott sällskap.",
+    "name": {
+      "sv": "Ostfondue",
+      "en": "Cheese fondue"
+    },
+    "description": {
+      "sv": "Schweizisk fondue med smält ost. Doppa brödbitar och njut med gott sällskap.",
+      "en": "A Swiss fondue of melted cheese. Dip bread and enjoy it in good company."
+    },
+    "ingredients": [
+      {
+        "sv": "ost",
+        "en": "cheese"
+      },
+      {
+        "sv": "bröd",
+        "en": "bread"
+      },
+      {
+        "sv": "vitlök",
+        "en": "garlic"
+      }
+    ],
+    "steps": {
+      "sv": [
+        "Gnid insidan av grytan med en delad vitlöksklyfta.",
+        "Riv osten grovt och vänd den i lite majsstärkelse.",
+        "Värm ett glas torrt vitt vin i grytan utan att koka.",
+        "Tillsätt osten i omgångar och rör i åttor tills den smält.",
+        "Skär brödet i tärningar.",
+        "Servera fonduen varm och doppa brödet direkt."
+      ],
+      "en": [
+        "Rub the inside of the pot with a halved clove of garlic.",
+        "Grate the cheese coarsely and toss it with a little cornflour.",
+        "Warm a glass of dry white wine in the pot without boiling it.",
+        "Add the cheese in batches, stirring in figure eights until melted.",
+        "Cut the bread into cubes.",
+        "Serve the fondue hot and dip the bread as you go."
+      ]
+    },
     "cookingTime": 20,
     "difficulty": "Medel"
   },
   {
     "id": "11111111-0038-0000-0000-000000000000",
-    "name": "Pasta Carbonara",
-    "ingredients": ["parmesan", "bacon", "pasta", "ägg"],
-    "description": "Krämig italiensk pasta med ägg, parmesan och bacon. Snabb vardagsmiddag på 20 minuter.",
+    "name": {
+      "sv": "Pasta Carbonara",
+      "en": "Spaghetti carbonara"
+    },
+    "description": {
+      "sv": "Krämig italiensk pasta med ägg, parmesan och bacon. Snabb vardagsmiddag på 20 minuter.",
+      "en": "Creamy Italian pasta with egg, parmesan and bacon. A weeknight dinner in 20 minutes."
+    },
+    "ingredients": [
+      {
+        "sv": "parmesan",
+        "en": "parmesan"
+      },
+      {
+        "sv": "bacon",
+        "en": "bacon"
+      },
+      {
+        "sv": "pasta",
+        "en": "pasta"
+      },
+      {
+        "sv": "ägg",
+        "en": "eggs"
+      }
+    ],
+    "steps": {
+      "sv": [
+        "Koka pastan al dente i rikligt saltat vatten.",
+        "Stek baconet knaprigt i en stor panna.",
+        "Vispa ihop äggen med den rivna parmesanen och mycket svartpeppar.",
+        "Spara en skopa pastavatten och häll av pastan.",
+        "Vänd pastan i pannan med baconet, av värmen.",
+        "Rör ner äggblandningen och lite pastavatten så det blir krämigt utan att äggen stelnar."
+      ],
+      "en": [
+        "Cook the pasta al dente in well-salted water.",
+        "Fry the bacon crisp in a large pan.",
+        "Beat the eggs with the grated parmesan and plenty of black pepper.",
+        "Save a ladle of pasta water and drain the pasta.",
+        "Toss the pasta into the pan with the bacon, off the heat.",
+        "Stir in the egg mixture and a splash of pasta water so it turns creamy without scrambling."
+      ]
+    },
     "cookingTime": 20,
     "difficulty": "Medel"
   },
   {
     "id": "11111111-0039-0000-0000-000000000000",
-    "name": "Vitlöksbröd med ost",
-    "ingredients": ["ost", "bröd", "vitlök", "smör"],
-    "description": "Hembakat vitlöksbröd med riven ost gratinerat i ugnen. Passar som förrätt eller tillbehör till pasta.",
+    "name": {
+      "sv": "Vitlöksbröd med ost",
+      "en": "Cheesy garlic bread"
+    },
+    "description": {
+      "sv": "Hembakat vitlöksbröd med riven ost gratinerat i ugnen. Passar som förrätt eller tillbehör till pasta.",
+      "en": "Garlic bread baked with grated cheese until bubbling. A starter, or a side for pasta."
+    },
+    "ingredients": [
+      {
+        "sv": "ost",
+        "en": "cheese"
+      },
+      {
+        "sv": "bröd",
+        "en": "bread"
+      },
+      {
+        "sv": "vitlök",
+        "en": "garlic"
+      },
+      {
+        "sv": "smör",
+        "en": "butter"
+      }
+    ],
+    "steps": {
+      "sv": [
+        "Sätt ugnen på 225 grader.",
+        "Rör ihop mjukt smör med pressad vitlök och hackad persilja.",
+        "Skär snitt i brödet utan att skära igenom botten.",
+        "Bred vitlökssmöret i varje snitt och fyll på med riven ost.",
+        "Grädda i tio minuter tills osten smält och ytan fått färg."
+      ],
+      "en": [
+        "Heat the oven to 225°C.",
+        "Beat soft butter together with crushed garlic and chopped parsley.",
+        "Cut slits in the loaf without cutting through the base.",
+        "Spread the garlic butter into each slit and push in the grated cheese.",
+        "Bake for ten minutes, until the cheese has melted and coloured."
+      ]
+    },
     "cookingTime": 15,
     "difficulty": "Enkel"
   },
   {
     "id": "11111111-0040-0000-0000-000000000000",
-    "name": "Osttallrik",
-    "ingredients": ["ost", "bröd", "druvor"],
-    "description": "Enkel ostbricka med blandade ostar, kex och frukt. Perfekt till en lättare kväll.",
+    "name": {
+      "sv": "Osttallrik",
+      "en": "Cheese board"
+    },
+    "description": {
+      "sv": "Enkel ostbricka med blandade ostar, kex och frukt. Perfekt till en lättare kväll.",
+      "en": "A simple board of assorted cheeses, crackers and fruit. Perfect for a lighter evening."
+    },
+    "ingredients": [
+      {
+        "sv": "ost",
+        "en": "cheese"
+      },
+      {
+        "sv": "bröd",
+        "en": "bread"
+      },
+      {
+        "sv": "druvor",
+        "en": "grapes"
+      }
+    ],
+    "steps": {
+      "sv": [
+        "Ta fram ostarna en halvtimme innan servering så de får rumstemperatur.",
+        "Skär eller bryt ostarna i lagom bitar.",
+        "Lägg upp dem på en bricka med gott om plats mellan sorterna.",
+        "Fyll ut med bröd och sköljda druvor.",
+        "Servera med honung eller marmelad vid sidan om."
+      ],
+      "en": [
+        "Take the cheeses out half an hour ahead so they come to room temperature.",
+        "Cut or break the cheeses into manageable pieces.",
+        "Arrange them on a board, leaving space between the varieties.",
+        "Fill the gaps with bread and rinsed grapes.",
+        "Serve with honey or fruit preserve alongside."
+      ]
+    },
     "cookingTime": 5,
     "difficulty": "Enkel"
   },
   {
     "id": "11111111-0041-0000-0000-000000000000",
-    "name": "Köttbullar",
-    "ingredients": ["köttfärs", "mjölk", "lök"],
-    "description": "Äkta svenska köttbullar med mjukt innanmäte. Servera med potatismos och lingonsylt.",
+    "name": {
+      "sv": "Köttbullar",
+      "en": "Swedish meatballs"
+    },
+    "description": {
+      "sv": "Äkta svenska köttbullar med mjukt innanmäte. Servera med potatismos och lingonsylt.",
+      "en": "Proper Swedish meatballs, soft in the middle. Serve with mash and lingonberry jam."
+    },
+    "ingredients": [
+      {
+        "sv": "köttfärs",
+        "en": "minced beef"
+      },
+      {
+        "sv": "mjölk",
+        "en": "milk"
+      },
+      {
+        "sv": "lök",
+        "en": "onion"
+      }
+    ],
+    "steps": {
+      "sv": [
+        "Blötlägg ströbröd i mjölken i tio minuter.",
+        "Hacka löken mycket fint och fräs den mjuk i smör.",
+        "Blanda köttfärs, den blötlagda smeten, löken, ett ägg, salt och kryddpeppar.",
+        "Rulla jämnstora bollar med fuktade händer.",
+        "Stek köttbullarna runt om i rikligt med smör på medelvärme i tio minuter.",
+        "Servera med potatismos och lingonsylt."
+      ],
+      "en": [
+        "Soak breadcrumbs in the milk for ten minutes.",
+        "Chop the onion very finely and soften it in butter.",
+        "Mix the mince with the soaked crumbs, the onion, an egg, salt and allspice.",
+        "Roll even-sized balls with damp hands.",
+        "Fry the meatballs all over in plenty of butter over medium heat for ten minutes.",
+        "Serve with mashed potato and lingonberry jam."
+      ]
+    },
     "cookingTime": 45,
     "difficulty": "Medel"
   },
   {
     "id": "11111111-0042-0000-0000-000000000000",
-    "name": "Köttfärssås",
-    "ingredients": ["köttfärs", "tomater", "lök", "vitlök"],
-    "description": "Rik och mustig köttfärssås med tomat och örter. Perfekt till pasta, tacos eller ris.",
+    "name": {
+      "sv": "Köttfärssås",
+      "en": "Bolognese sauce"
+    },
+    "description": {
+      "sv": "Rik och mustig köttfärssås med tomat och örter. Perfekt till pasta, tacos eller ris.",
+      "en": "A rich, savoury mince sauce with tomato and herbs. Good with pasta, in tacos, or over rice."
+    },
+    "ingredients": [
+      {
+        "sv": "köttfärs",
+        "en": "minced beef"
+      },
+      {
+        "sv": "tomater",
+        "en": "tomatoes"
+      },
+      {
+        "sv": "lök",
+        "en": "onion"
+      },
+      {
+        "sv": "vitlök",
+        "en": "garlic"
+      }
+    ],
+    "steps": {
+      "sv": [
+        "Hacka lök och vitlök fint.",
+        "Bryn köttfärsen i en het gryta tills all vätska kokat bort.",
+        "Tillsätt lök och vitlök och fräs tills löken är mjuk.",
+        "Rör ner de tärnade tomaterna och en nypa socker.",
+        "Sjud utan lock i 25 minuter tills såsen tjocknat.",
+        "Smaka av med salt, peppar och oregano."
+      ],
+      "en": [
+        "Finely chop the onion and garlic.",
+        "Brown the mince in a hot pan until all the liquid has cooked away.",
+        "Add the onion and garlic and fry until the onion softens.",
+        "Stir in the diced tomatoes and a pinch of sugar.",
+        "Simmer uncovered for 25 minutes, until the sauce thickens.",
+        "Season with salt, pepper and oregano."
+      ]
+    },
     "cookingTime": 40,
     "difficulty": "Enkel"
   },
   {
     "id": "11111111-0043-0000-0000-000000000000",
-    "name": "Fläskpannkaka",
-    "ingredients": ["fläsk", "mjölk", "ägg"],
-    "description": "Klassisk ugnsrätt med fläsk och pannkakssmet. Skär i bitar och servera med lingonsylt.",
+    "name": {
+      "sv": "Fläskpannkaka",
+      "en": "Oven-baked pork pancake"
+    },
+    "description": {
+      "sv": "Klassisk ugnsrätt med fläsk och pannkakssmet. Skär i bitar och servera med lingonsylt.",
+      "en": "A classic oven bake of pork in pancake batter. Cut into squares and serve with lingonberry jam."
+    },
+    "ingredients": [
+      {
+        "sv": "fläsk",
+        "en": "pork"
+      },
+      {
+        "sv": "mjölk",
+        "en": "milk"
+      },
+      {
+        "sv": "ägg",
+        "en": "eggs"
+      }
+    ],
+    "steps": {
+      "sv": [
+        "Sätt ugnen på 225 grader.",
+        "Tärna fläsket och stek det knaprigt i en panna.",
+        "Vispa ihop en slät pannkakssmet av mjöl, mjölk och ägg och låt den svälla.",
+        "Fördela fläsket i en smord långpanna.",
+        "Häll smeten över och grädda i 30 minuter tills pannkakan pösit och fått färg.",
+        "Skär i bitar och servera med lingonsylt."
+      ],
+      "en": [
+        "Heat the oven to 225°C.",
+        "Dice the pork and fry it crisp in a pan.",
+        "Whisk a smooth pancake batter from flour, milk and eggs, and let it rest.",
+        "Spread the pork over a buttered roasting tin.",
+        "Pour the batter over and bake for 30 minutes, until puffed and golden.",
+        "Cut into squares and serve with lingonberry jam."
+      ]
+    },
     "cookingTime": 45,
     "difficulty": "Medel"
   },
   {
     "id": "11111111-0044-0000-0000-000000000000",
-    "name": "Laxpasta",
-    "ingredients": ["lax", "grädde", "dill", "pasta"],
-    "description": "Krämig pasta med rökt lax och dill. Snabb och lyxig vardagsmiddag på 25 minuter.",
+    "name": {
+      "sv": "Laxpasta",
+      "en": "Salmon pasta"
+    },
+    "description": {
+      "sv": "Krämig pasta med rökt lax och dill. Snabb och lyxig vardagsmiddag på 25 minuter.",
+      "en": "Creamy pasta with smoked salmon and dill. A quick, indulgent weeknight dinner in 25 minutes."
+    },
+    "ingredients": [
+      {
+        "sv": "lax",
+        "en": "salmon"
+      },
+      {
+        "sv": "grädde",
+        "en": "cream"
+      },
+      {
+        "sv": "dill",
+        "en": "dill"
+      },
+      {
+        "sv": "pasta",
+        "en": "pasta"
+      }
+    ],
+    "steps": {
+      "sv": [
+        "Koka pastan al dente i saltat vatten.",
+        "Skär laxen i strimlor och hacka dillen.",
+        "Koka upp grädden i en vid panna och låt den reducera några minuter.",
+        "Vänd ner laxen och låt den precis bli varm.",
+        "Blanda i pastan och dillen och pressa över lite citron.",
+        "Smaka av med salt och peppar och servera genast."
+      ],
+      "en": [
+        "Cook the pasta al dente in salted water.",
+        "Cut the salmon into strips and chop the dill.",
+        "Bring the cream to the boil in a wide pan and let it reduce for a few minutes.",
+        "Add the salmon and let it just warm through.",
+        "Toss in the pasta and dill and squeeze over a little lemon.",
+        "Season with salt and pepper and serve straight away."
+      ]
+    },
     "cookingTime": 25,
     "difficulty": "Enkel"
   },
   {
     "id": "11111111-0045-0000-0000-000000000000",
-    "name": "Kycklingsoppa",
-    "ingredients": ["kyckling", "morötter", "lök", "buljong"],
-    "description": "Värmande soppa med kyckling, morötter och lök. Perfekt när man vill ha något enkelt och nyttigt.",
+    "name": {
+      "sv": "Kycklingsoppa",
+      "en": "Chicken soup"
+    },
+    "description": {
+      "sv": "Värmande soppa med kyckling, morötter och lök. Perfekt när man vill ha något enkelt och nyttigt.",
+      "en": "A warming soup of chicken, carrot and onion. Just the thing when you want something simple and good for you."
+    },
+    "ingredients": [
+      {
+        "sv": "kyckling",
+        "en": "chicken"
+      },
+      {
+        "sv": "morötter",
+        "en": "carrots"
+      },
+      {
+        "sv": "lök",
+        "en": "onion"
+      },
+      {
+        "sv": "buljong",
+        "en": "stock"
+      }
+    ],
+    "steps": {
+      "sv": [
+        "Skär kycklingen i bitar och grönsakerna i skivor.",
+        "Fräs lök och morötter mjuka i en gryta.",
+        "Tillsätt kycklingen och låt den bli vit runt om.",
+        "Häll på buljongen och koka upp.",
+        "Sjud i 20 minuter tills kycklingen är genomkokt.",
+        "Smaka av med salt och peppar och toppa med persilja."
+      ],
+      "en": [
+        "Cut the chicken into pieces and slice the vegetables.",
+        "Soften the onion and carrots in a large pan.",
+        "Add the chicken and let it turn white all over.",
+        "Pour in the stock and bring to the boil.",
+        "Simmer for 20 minutes, until the chicken is cooked through.",
+        "Season with salt and pepper and scatter over parsley."
+      ]
+    },
     "cookingTime": 35,
     "difficulty": "Enkel"
   },
   {
     "id": "11111111-0046-0000-0000-000000000000",
-    "name": "Pannbiff med lök",
-    "ingredients": ["köttfärs", "lök", "grädde"],
-    "description": "Saftig pannbiff med karamelliserad lök och krämig gräddsås. Servera med kokt potatis.",
+    "name": {
+      "sv": "Pannbiff med lök",
+      "en": "Beef patties with onion"
+    },
+    "description": {
+      "sv": "Saftig pannbiff med karamelliserad lök och krämig gräddsås. Servera med kokt potatis.",
+      "en": "Juicy beef patties with caramelised onion and a creamy gravy. Serve with boiled potatoes."
+    },
+    "ingredients": [
+      {
+        "sv": "köttfärs",
+        "en": "minced beef"
+      },
+      {
+        "sv": "lök",
+        "en": "onion"
+      },
+      {
+        "sv": "grädde",
+        "en": "cream"
+      }
+    ],
+    "steps": {
+      "sv": [
+        "Skiva löken och stek den långsamt gyllenbrun i smör.",
+        "Blanda köttfärsen med salt, peppar och en skvätt vatten och forma platta biffar.",
+        "Stek biffarna på ganska hög värme, fyra minuter per sida.",
+        "Lyft upp biffarna och håll dem varma.",
+        "Häll grädden i pannan och koka ihop såsen med stekskyn.",
+        "Servera biffarna med löken, såsen och kokt potatis."
+      ],
+      "en": [
+        "Slice the onion and fry it slowly in butter until golden brown.",
+        "Mix the mince with salt, pepper and a splash of water, and shape flat patties.",
+        "Fry the patties over fairly high heat, four minutes per side.",
+        "Lift out the patties and keep them warm.",
+        "Pour the cream into the pan and reduce it with the pan juices.",
+        "Serve the patties with the onion, the gravy and boiled potatoes."
+      ]
+    },
     "cookingTime": 35,
     "difficulty": "Medel"
   },
   {
     "id": "11111111-0047-0000-0000-000000000000",
-    "name": "Soppa på rester",
-    "ingredients": ["rester", "buljong", "lök"],
-    "description": "Kreativ soppa på vad som finns kvar i kylskåpet. Tillsätt buljong och örter för en smakrik maträtt.",
+    "name": {
+      "sv": "Soppa på rester",
+      "en": "Leftover soup"
+    },
+    "description": {
+      "sv": "Kreativ soppa på vad som finns kvar i kylskåpet. Tillsätt buljong och örter för en smakrik maträtt.",
+      "en": "An inventive soup from whatever is left in the fridge. Stock and herbs turn it into a proper meal."
+    },
+    "ingredients": [
+      {
+        "sv": "rester",
+        "en": "leftovers"
+      },
+      {
+        "sv": "buljong",
+        "en": "stock"
+      },
+      {
+        "sv": "lök",
+        "en": "onion"
+      }
+    ],
+    "steps": {
+      "sv": [
+        "Gå igenom kylen och skär resterna i jämnstora bitar.",
+        "Fräs den hackade löken mjuk i en gryta.",
+        "Lägg i de rester som behöver längst tid först.",
+        "Häll på buljongen och koka upp.",
+        "Sjud i tio minuter och tillsätt känsligare rester på slutet.",
+        "Smaka av med salt, peppar och de örter du har hemma."
+      ],
+      "en": [
+        "Go through the fridge and cut the leftovers into evenly sized pieces.",
+        "Soften the chopped onion in a large pan.",
+        "Add whichever leftovers need the longest cooking first.",
+        "Pour in the stock and bring to the boil.",
+        "Simmer for ten minutes, adding the more delicate leftovers at the end.",
+        "Season with salt, pepper and whatever herbs you have."
+      ]
+    },
     "cookingTime": 20,
     "difficulty": "Enkel"
   },
   {
     "id": "11111111-0048-0000-0000-000000000000",
-    "name": "Resterpytt",
-    "ingredients": ["rester", "potatis", "lök"],
-    "description": "Snabb pytt i panna på gårdagens rester och lite potatis. Bra sätt att minska matsvinnet.",
+    "name": {
+      "sv": "Resterpytt",
+      "en": "Leftover hash"
+    },
+    "description": {
+      "sv": "Snabb pytt i panna på gårdagens rester och lite potatis. Bra sätt att minska matsvinnet.",
+      "en": "A quick hash from yesterday's leftovers and a few potatoes. A good way to waste less food."
+    },
+    "ingredients": [
+      {
+        "sv": "rester",
+        "en": "leftovers"
+      },
+      {
+        "sv": "potatis",
+        "en": "potatoes"
+      },
+      {
+        "sv": "lök",
+        "en": "onion"
+      }
+    ],
+    "steps": {
+      "sv": [
+        "Tärna potatisen och resterna i ungefär centimeterstora bitar.",
+        "Hacka löken grovt.",
+        "Stek potatisen gyllene i en het panna med rikligt med smör.",
+        "Tillsätt löken och stek tills den mjuknat.",
+        "Vänd ner resterna och stek tills allt är genomvarmt.",
+        "Smaka av med salt och peppar och servera med stekt ägg och rödbetor."
+      ],
+      "en": [
+        "Dice the potatoes and the leftovers into roughly centimetre cubes.",
+        "Chop the onion coarsely.",
+        "Fry the potatoes golden in a hot pan with plenty of butter.",
+        "Add the onion and fry until softened.",
+        "Tip in the leftovers and fry until everything is piping hot.",
+        "Season with salt and pepper, and serve with a fried egg and pickled beetroot."
+      ]
+    },
     "cookingTime": 20,
     "difficulty": "Enkel"
   }
