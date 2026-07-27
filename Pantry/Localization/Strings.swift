@@ -393,6 +393,7 @@ enum S {
     static var apiKeyInvalid:           String { isSv ? "Ogiltig nyckel"                         : "Invalid key" }
     static var apiKeySave:              String { isSv ? "Spara nyckel"                           : "Save Key" }
     static var apiKeyUnknownType:       String { isSv ? "Okänt nyckelformat (börja med AIza... eller sk-...)" : "Unknown key format (must start with AIza... or sk-...)" }
+    static var aiBadResponse:           String { isSv ? "Oväntat svar från AI-tjänsten."            : "Unexpected response from the AI service." }
 
     // MARK: – Statistics
     static var statCategories:          String { isSv ? "Kategorier"                        : "Categories" }

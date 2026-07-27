@@ -167,18 +167,10 @@ struct AIExtractionService {
 
 // MARK: - Cloud extraction
 
-/// Uses the key the user pasted in Settings. Provider is inferred from the key
-/// prefix, matching the format hint that Settings already shows.
+/// Uses the key the user pasted in Settings. Transport lives in `AIClient`;
+/// what stays here is the receipt-specific prompt and decoding.
 struct CloudReceiptExtractor {
     let apiKey: String
-
-    private enum Provider { case gemini, openAI }
-
-    private var provider: Provider? {
-        if apiKey.hasPrefix("AIza") { return .gemini }
-        if apiKey.hasPrefix("sk-")  { return .openAI }
-        return nil
-    }
 
     private var prompt: String {
         """
@@ -198,75 +190,12 @@ struct CloudReceiptExtractor {
     }
 
     func extractItems(fromReceiptText text: String) async throws -> [ExtractedReceiptItem] {
-        guard let provider else { throw ReceiptExtractionError.badResponse }
-        let raw: String
-        switch provider {
-        case .gemini: raw = try await callGemini(prompt + text)
-        case .openAI: raw = try await callOpenAI(prompt + text)
-        }
+        let raw = try await AIClient(apiKey: apiKey).complete(prompt + text)
         return try Self.decode(raw)
     }
 
-    // MARK: Providers
-
-    private func callGemini(_ input: String) async throws -> String {
-        var request = URLRequest(url: URL(
-            string: "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=\(apiKey)"
-        )!)
-        request.httpMethod = "POST"
-        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.httpBody = try JSONSerialization.data(withJSONObject: [
-            "contents": [["parts": [["text": input]]]],
-            "generationConfig": ["responseMimeType": "application/json"]
-        ])
-
-        let (data, _) = try await URLSession.shared.data(for: request)
-        guard
-            let root = try JSONSerialization.jsonObject(with: data) as? [String: Any],
-            let candidates = root["candidates"] as? [[String: Any]],
-            let content = candidates.first?["content"] as? [String: Any],
-            let parts = content["parts"] as? [[String: Any]],
-            let text = parts.first?["text"] as? String
-        else { throw ReceiptExtractionError.badResponse }
-        return text
-    }
-
-    private func callOpenAI(_ input: String) async throws -> String {
-        var request = URLRequest(url: URL(string: "https://api.openai.com/v1/responses")!)
-        request.httpMethod = "POST"
-        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.setValue("Bearer \(apiKey)", forHTTPHeaderField: "Authorization")
-        request.httpBody = try JSONSerialization.data(withJSONObject: [
-            "model": "gpt-4o-mini",
-            "input": input
-        ])
-
-        let (data, _) = try await URLSession.shared.data(for: request)
-        guard let root = try JSONSerialization.jsonObject(with: data) as? [String: Any] else {
-            throw ReceiptExtractionError.badResponse
-        }
-        // The Responses API exposes a flattened convenience field; fall back to
-        // walking the output array when it isn't present.
-        if let text = root["output_text"] as? String { return text }
-        guard
-            let output = root["output"] as? [[String: Any]],
-            let content = output.first(where: { $0["type"] as? String == "message" })?["content"] as? [[String: Any]],
-            let text = content.compactMap({ $0["text"] as? String }).first
-        else { throw ReceiptExtractionError.badResponse }
-        return text
-    }
-
-    // MARK: Decoding
-
     static func decode(_ raw: String) throws -> [ExtractedReceiptItem] {
-        // Models sometimes wrap JSON in fences despite being told not to.
-        var cleaned = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-        if cleaned.hasPrefix("```") {
-            cleaned = cleaned
-                .replacingOccurrences(of: #"^```(json)?"#, with: "", options: .regularExpression)
-                .replacingOccurrences(of: #"```$"#, with: "", options: .regularExpression)
-                .trimmingCharacters(in: .whitespacesAndNewlines)
-        }
+        let cleaned = AIClient.stripFences(raw)
         guard let data = cleaned.data(using: .utf8),
               let payload = try? JSONDecoder().decode(Payload.self, from: data) else {
             throw ReceiptExtractionError.badResponse
