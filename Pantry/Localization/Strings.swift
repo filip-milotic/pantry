@@ -363,6 +363,42 @@ enum S {
     static var addMissingToListTitle:   String { isSv ? "Inköpslista"                              : "Shopping List" }
     static var addMissingToListSub:     String { isSv ? "Lägg till saknade ingredienser i inköpslistan" : "Add missing ingredients to your shopping list" }
 
+    static var recipeBandRescue:        String { isSv ? "ANVÄND FÖRST"                            : "USE THESE FIRST" }
+    static var recipeBandPantry:        String { isSv ? "FRÅN SKAFFERIET"                         : "FROM YOUR PANTRY" }
+    static var recipeBandPrompt:        String { isSv ? "SVAR"                                    : "ANSWER" }
+    static var recipeGeneratedBadge:    String { isSv ? "AI"                                      : "AI" }
+    static func recipeMinutes(_ n: Int) -> String { isSv ? "\(n) min" : "\(n) min" }
+    static func recipeRescues(_ n: Int) -> String {
+        isSv ? "Räddar \(n) \(n == 1 ? "vara" : "varor")" : "Rescues \(n) \(n == 1 ? "item" : "items")"
+    }
+    static func recipeExpiresIn(_ name: String, days: Int) -> String {
+        switch days {
+        case ..<0: return isSv ? "\(name) har gått ut" : "\(name) has expired"
+        case 0:    return isSv ? "\(name) går ut idag" : "\(name) expires today"
+        case 1:    return isSv ? "\(name) går ut imorgon" : "\(name) expires tomorrow"
+        default:   return isSv ? "\(name) går ut om \(days) dagar" : "\(name) expires in \(days) days"
+        }
+    }
+    static var recipeAskPlaceholder:    String { isSv ? "Fråga efter något…"                      : "Ask for something…" }
+    static var recipeSearchPlaceholder: String { isSv ? "Sök recept"                              : "Search recipes" }
+    static var recipeSavedTitle:        String { isSv ? "Sparade recept"                          : "Saved recipes" }
+    static var recipeSavedEmpty:        String { isSv ? "Inga sparade recept än."                 : "No saved recipes yet." }
+    static var recipeRetry:             String { isSv ? "Försök igen"                             : "Try again" }
+    static var recipeDismiss:           String { isSv ? "Stäng"                                   : "Dismiss" }
+    static var recipeSteps:             String { isSv ? "Gör så här"                              : "Method" }
+    static var recipeIngredients:       String { isSv ? "Ingredienser"                            : "Ingredients" }
+    static var recipeCookedIt:          String { isSv ? "Jag lagade den här"                      : "I cooked this" }
+    static var recipeSave:              String { isSv ? "Spara"                                   : "Save" }
+    static var recipeSaved:             String { isSv ? "Sparat"                                  : "Saved" }
+    static var recipeShare:             String { isSv ? "Dela"                                    : "Share" }
+    static var recipeStepsFailed:       String { isSv ? "Kunde inte hämta instruktioner."         : "Couldn't load the method." }
+    static func recipeConsumed(_ n: Int) -> String {
+        isSv ? "\(n) \(n == 1 ? "vara" : "varor") bortplockade" : "\(n) \(n == 1 ? "item" : "items") used up"
+    }
+    static func recipeAddedToList(_ n: Int) -> String {
+        isSv ? "\(n) \(n == 1 ? "vara" : "varor") tillagda i inköpslistan" : "\(n) \(n == 1 ? "item" : "items") added to the shopping list"
+    }
+
     static func expiringItemCount(_ n: Int) -> String {
         isSv ? "\(n) \(n == 1 ? "vara" : "varor") går ut inom 7 dagar" : "\(n) \(n == 1 ? "item" : "items") expiring within 7 days"
     }
