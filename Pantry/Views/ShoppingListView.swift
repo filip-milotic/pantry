@@ -94,10 +94,10 @@ struct ShoppingListView: View {
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
         .background {
-            RoundedRectangle(cornerRadius: 22, style: .continuous)
+            RoundedRectangle(cornerRadius: 32, style: .continuous)
                 .fill(.ultraThinMaterial)
                 .overlay {
-                    RoundedRectangle(cornerRadius: 22, style: .continuous)
+                    RoundedRectangle(cornerRadius: 32, style: .continuous)
                         .strokeBorder(Color.white.opacity(0.30), lineWidth: 1)
                 }
                 .shadow(color: Color.black.opacity(0.07), radius: 16, y: 4)

@@ -32,6 +32,22 @@ struct HomeView: View {
     @State private var scrollRequest: Date?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
+    // MARK: Pull to search
+    /// 0 while resting, 1 once pulled far enough to commit. Drives the reveal so
+    /// the field tracks the finger rather than snapping open.
+    @State private var pullProgress: CGFloat = 0
+    /// True once committed, keeping the field open independently of scroll.
+    @State private var isSearchOpen = false
+    @FocusState private var searchFocused: Bool
+
+    /// How far you have to pull before search commits.
+    private let pullThreshold: CGFloat = 72
+
+    /// Open when committed, otherwise however far the pull has got.
+    private var searchReveal: CGFloat {
+        isSearchOpen ? 1 : pullProgress
+    }
+
     // Shopping list
     @State private var toast: ToastContent?
     @State private var undoSnapshot: ItemSnapshot?
@@ -97,41 +113,83 @@ struct HomeView: View {
         }
     }
 
+    // MARK: - Search field
+
+    private var searchField: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "magnifyingglass")
+                .font(.system(size: 14, weight: .medium))
+                .foregroundStyle(Color.pantryTextMuted)
+
+            TextField(S.searchItems, text: $searchText)
+                .font(.subheadline)
+                .autocorrectionDisabled()
+                .textInputAutocapitalization(.never)
+                .focused($searchFocused)
+                .submitLabel(.search)
+
+            if !searchText.isEmpty || isSearchOpen {
+                Button {
+                    closeSearch()
+                } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .font(.system(size: 15))
+                        .foregroundStyle(Color.pantryTextMuted)
+                }
+                .buttonStyle(.plain)
+                .transition(.scale.combined(with: .opacity))
+            }
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 10)
+        // Concentric with the pill: gap 12 inside radius 32 wants 20, and a
+        // field this tall is a capsule at 19. The maths and the idiom agree.
+        .background(Color.primary.opacity(0.06), in: Capsule())
+    }
+
+    private func openSearch() {
+        guard !isSearchOpen else { return }
+        UIImpactFeedbackGenerator(style: .soft).impactOccurred()
+        withAnimation(PantryReveal.animation(reduceMotion: reduceMotion)) {
+            isSearchOpen = true
+            pullProgress = 1
+        }
+        searchFocused = true
+    }
+
+    private func closeSearch() {
+        searchFocused = false
+        withAnimation(PantryReveal.animation(reduceMotion: reduceMotion)) {
+            searchText = ""
+            isSearchOpen = false
+            pullProgress = 0
+        }
+    }
+
+    /// Maps overscroll at the top of the list onto the reveal. Committing on
+    /// crossing the threshold — rather than on release — is what makes it feel
+    /// like the field is being pulled out rather than triggered.
+    private func handleScroll(overscroll: CGFloat) {
+        guard !isSearchOpen else { return }
+        let pull = max(0, overscroll)
+        pullProgress = min(1, pull / pullThreshold)
+        if pull >= pullThreshold { openSearch() }
+    }
+
     // MARK: - Floating header pill
 
     /// Search alone. The title left because the bottom bar's capsule already
     /// names the section, and sort left because it belongs above the rows it
     /// reorders — see the list's pinned section header.
     private var floatingHeaderPill: some View {
-        VStack(spacing: 10) {
-            // Search field
-            HStack(spacing: 8) {
-                Image(systemName: "magnifyingglass")
-                    .font(.system(size: 14, weight: .medium))
-                    .foregroundStyle(Color.pantryTextMuted)
-
-                TextField(S.searchItems, text: $searchText)
-                    .font(.subheadline)
-                    .autocorrectionDisabled()
-                    .textInputAutocapitalization(.never)
-
-                if !searchText.isEmpty {
-                    Button {
-                        withAnimation(.spring(response: 0.25, dampingFraction: 0.7)) {
-                            searchText = ""
-                        }
-                    } label: {
-                        Image(systemName: "xmark.circle.fill")
-                            .font(.system(size: 15))
-                            .foregroundStyle(Color.pantryTextMuted)
-                    }
-                    .buttonStyle(.plain)
-                    .transition(.scale.combined(with: .opacity))
-                }
-            }
-            .padding(.horizontal, 10)
-            .padding(.vertical, 9)
-            .background(Color.primary.opacity(0.06), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+        VStack(spacing: searchReveal > 0.01 ? 10 : 0) {
+            searchField
+                // Grows out of the top edge as you pull, rather than appearing.
+                .frame(height: 40 * searchReveal)
+                .opacity(Double(min(1, searchReveal * 1.6)))
+                .scaleEffect(x: 0.94 + 0.06 * searchReveal, y: 1, anchor: .top)
+                .clipped()
+                .allowsHitTesting(searchReveal > 0.9)
 
             // Hidden while searching: the timeline indexes the full list, and a
             // search result set makes it point at rows that aren't there.
@@ -142,15 +200,16 @@ struct HomeView: View {
                 }
             }
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 12)
+        // Uniform gap on all four sides. Asymmetric padding makes concentricity
+        // impossible at any radius, because the corner gap then differs by axis.
+        .padding(12)
         .background {
-            // A softer radius at a wider inset, so the pill's corners stop
-            // competing with the screen's much rounder ones.
-            RoundedRectangle(cornerRadius: 28, style: .continuous)
+            // 32 sits between what concentricity wants at a 16pt inset from a
+            // ~55pt screen corner (39) and what still reads as a pill.
+            RoundedRectangle(cornerRadius: 32, style: .continuous)
                 .fill(.ultraThinMaterial)
                 .overlay {
-                    RoundedRectangle(cornerRadius: 28, style: .continuous)
+                    RoundedRectangle(cornerRadius: 32, style: .continuous)
                         .strokeBorder(Color.white.opacity(0.30), lineWidth: 1)
                 }
                 .shadow(color: Color.black.opacity(0.07), radius: 16, x: 0, y: 4)
@@ -228,6 +287,17 @@ struct HomeView: View {
     private var mainList: some View {
         ScrollViewReader { proxy in
             listBody
+                // Negative offset past the top inset is the pull distance.
+                .onScrollGeometryChange(for: CGFloat.self) { geometry in
+                    -(geometry.contentOffset.y + geometry.contentInsets.top)
+                } action: { _, overscroll in
+                    handleScroll(overscroll: overscroll)
+                }
+                .scrollDismissesKeyboard(.interactively)
+                .onChange(of: searchFocused) { _, focused in
+                    // Dismissing the keyboard with an empty query puts it away.
+                    if !focused, searchText.isEmpty { closeSearch() }
+                }
                 .onChange(of: scrollRequest) { _, request in
                     guard let request, let target = firstItem(expiringOn: request) else {
                         scrollRequest = nil
@@ -772,7 +842,9 @@ private struct StatCard: View {
     let isSelected: Bool
     let action: () -> Void
 
-    private let shape = RoundedRectangle(cornerRadius: 14, style: .continuous)
+    // 16 to match ItemCardView's rows. At 14 the two were close enough to
+    // compare and different enough to grate.
+    private let shape = RoundedRectangle(cornerRadius: 16, style: .continuous)
 
     var body: some View {
         Button(action: action) {
